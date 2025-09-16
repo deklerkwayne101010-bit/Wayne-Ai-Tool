@@ -1,0 +1,200 @@
+import { NextRequest, NextResponse } from 'next/server'
+import axios from 'axios'
+import { supabase, supabaseAdmin } from '@/lib/supabase'
+
+const AUTOENHANCE_API_KEY = process.env.AUTOENHANCE_API_KEY
+const AUTOENHANCE_BASE_URL = 'https://api.autoenhance.ai/v1'
+
+// Credit costs
+const ENHANCEMENT_COST = 5 // credits for basic enhancement
+const STAGING_COST = 15 // credits for virtual staging
+
+interface EnhancementRequest {
+  enhancementType: 'enhance' | 'stage'
+  options?: {
+    brightness?: number
+    contrast?: number
+    stagingStyle?: string
+  }
+}
+
+export async function POST(request: NextRequest) {
+  try {
+    let user: any = null
+    let userData: any = null
+    let creditCost: number
+
+    // Parse FormData
+    const formData = await request.formData()
+    const file = formData.get('file') as File
+    const enhancementType = formData.get('enhancementType') as string
+    const options = JSON.parse(formData.get('options') as string || '{}')
+
+    if (!file || !enhancementType) {
+      return NextResponse.json({
+        error: 'Missing required fields: file, enhancementType'
+      }, { status: 400 })
+    }
+
+    if (!['enhance', 'stage'].includes(enhancementType)) {
+      return NextResponse.json({
+        error: 'Invalid enhancementType. Must be "enhance" or "stage"'
+      }, { status: 400 })
+    }
+
+    // Determine credit cost
+    creditCost = enhancementType === 'enhance' ? ENHANCEMENT_COST : STAGING_COST
+
+    // Development bypass - create mock user
+    if (process.env.NODE_ENV === 'development') {
+      user = {
+        id: 'dev-user-id',
+        email: 'test@example.com'
+      }
+      userData = {
+        credit_balance: 100
+      }
+    } else {
+      // Get user from auth
+      const authHeader = request.headers.get('authorization')
+      if (!authHeader) {
+        return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+      }
+
+      const token = authHeader.replace('Bearer ', '')
+      const isDev = (process.env.NODE_ENV as string) === 'development'
+      const { data: { user: authUser }, error: authError } = isDev
+        ? { data: { user: user }, error: null }
+        : await supabase.auth.getUser(token)
+
+      if (authError || !authUser) {
+        return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+      }
+
+      user = authUser
+
+      // Check user's credit balance
+      const { data: userDataResult, error: userError } = await supabaseAdmin
+        .from('users')
+        .select('credit_balance')
+        .eq('id', user.id)
+        .single()
+
+      if (userError || !userDataResult) {
+        return NextResponse.json({ error: 'User not found' }, { status: 404 })
+      }
+
+      userData = userDataResult
+
+      if (userData.credit_balance < creditCost) {
+        return NextResponse.json({
+          error: 'Insufficient credits',
+          required: creditCost,
+          available: userData.credit_balance
+        }, { status: 402 })
+      }
+    }
+
+    // Upload file to Supabase storage
+    const fileName = `${user.id}/${Date.now()}-${file.name}`
+    const { data: uploadData, error: uploadError } = await supabase.storage
+      .from('photos')
+      .upload(fileName, file, {
+        cacheControl: '3600',
+        upsert: false
+      })
+
+    if (uploadError) {
+      console.error('Error uploading file:', uploadError)
+      return NextResponse.json({ error: 'Failed to upload file' }, { status: 500 })
+    }
+
+    // Get public URL
+    const { data: { publicUrl } } = supabase.storage
+      .from('photos')
+      .getPublicUrl(fileName)
+
+    // Prepare autoenhance.ai API request
+    const apiPayload: Record<string, unknown> = {
+      image_url: publicUrl,
+    }
+
+    if (enhancementType === 'enhance') {
+      // Basic enhancement
+      apiPayload.enhance = true
+      if (options.brightness !== undefined) apiPayload.brightness = options.brightness
+      if (options.contrast !== undefined) apiPayload.contrast = options.contrast
+    } else {
+      // Virtual staging
+      apiPayload.stage = true
+      if (options.stagingStyle) apiPayload.style = options.stagingStyle
+    }
+
+    // Call autoenhance.ai API
+    const response = await axios.post(`${AUTOENHANCE_BASE_URL}/process`, apiPayload, {
+      headers: {
+        'Authorization': `Bearer ${AUTOENHANCE_API_KEY}`,
+        'Content-Type': 'application/json'
+      }
+    })
+
+    const { enhanced_image_url, job_id } = response.data
+
+    // Skip credit operations in development mode
+    if (process.env.NODE_ENV !== 'development') {
+      // Deduct credits from user balance
+      const { error: updateError } = await supabaseAdmin
+        .from('users')
+        .update({
+          credit_balance: userData.credit_balance - creditCost,
+          updated_at: new Date().toISOString()
+        })
+        .eq('id', user.id)
+
+      if (updateError) {
+        console.error('Error updating credit balance:', updateError)
+        return NextResponse.json({ error: 'Failed to update credits' }, { status: 500 })
+      }
+
+      // Record credit usage
+      const { error: creditError } = await supabaseAdmin
+        .from('credits')
+        .insert({
+          user_id: user.id,
+          amount: -creditCost,
+          type: 'usage',
+          description: `AI Photo ${enhancementType === 'enhance' ? 'Enhancement' : 'Virtual Staging'}`
+        })
+
+      if (creditError) {
+        console.error('Error recording credit usage:', creditError)
+        // Don't fail the request if credit logging fails
+      }
+    }
+
+    return NextResponse.json({
+      enhancedImageUrl: enhanced_image_url,
+      jobId: job_id,
+      creditsUsed: creditCost,
+      remainingCredits: userData.credit_balance - creditCost,
+      enhancementType
+    })
+
+  } catch (error: unknown) {
+    console.error('Error enhancing photo:', error)
+
+    if (error && typeof error === 'object' && 'response' in error) {
+      // autoenhance.ai API error
+      const axiosError = error as { response?: { data?: unknown; status?: number } }
+      return NextResponse.json({
+        error: 'Photo enhancement service error',
+        details: axiosError.response?.data
+      }, { status: axiosError.response?.status || 500 })
+    }
+
+    return NextResponse.json({
+      error: 'Internal server error',
+      message: error instanceof Error ? error.message : 'Unknown error'
+    }, { status: 500 })
+  }
+}

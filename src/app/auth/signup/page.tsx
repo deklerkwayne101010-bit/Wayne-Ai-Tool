@@ -1,11 +1,14 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, Suspense } from 'react'
 import { useAuth } from '@/components/providers/AuthProvider'
 import Link from 'next/link'
 import { Button } from '@/components/Button'
 
-export default function SignUpPage() {
+// Force dynamic rendering to prevent prerendering issues with Supabase auth
+export const dynamic = 'force-dynamic'
+
+function SignUpForm() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [confirmPassword, setConfirmPassword] = useState('')
@@ -207,5 +210,13 @@ export default function SignUpPage() {
         </div>
       </div>
     </div>
+  )
+}
+
+export default function SignUpPage() {
+  return (
+    <Suspense fallback={<div>Loading...</div>}>
+      <SignUpForm />
+    </Suspense>
   )
 }

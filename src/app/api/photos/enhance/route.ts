@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import axios from 'axios'
 import { supabase, supabaseAdmin } from '@/lib/supabase'
+import { SupabaseUser, DatabaseUser } from '@/types'
 
 const AUTOENHANCE_API_KEY = process.env.AUTOENHANCE_API_KEY
 const AUTOENHANCE_BASE_URL = 'https://api.autoenhance.ai/v1'
@@ -9,20 +10,10 @@ const AUTOENHANCE_BASE_URL = 'https://api.autoenhance.ai/v1'
 const ENHANCEMENT_COST = 5 // credits for basic enhancement
 const STAGING_COST = 15 // credits for virtual staging
 
-interface EnhancementRequest {
-  enhancementType: 'enhance' | 'stage'
-  options?: {
-    brightness?: number
-    contrast?: number
-    stagingStyle?: string
-  }
-}
-
 export async function POST(request: NextRequest) {
   try {
-    let user: any = null
-    let userData: any = null
-    let creditCost: number
+    let user: SupabaseUser | null = null
+    let userData: DatabaseUser | null = null
 
     // Parse FormData
     const formData = await request.formData()
@@ -43,17 +34,17 @@ export async function POST(request: NextRequest) {
     }
 
     // Determine credit cost
-    creditCost = enhancementType === 'enhance' ? ENHANCEMENT_COST : STAGING_COST
+    const creditCost = enhancementType === 'enhance' ? ENHANCEMENT_COST : STAGING_COST
 
     // Development bypass - create mock user
     if (process.env.NODE_ENV === 'development') {
       user = {
         id: 'dev-user-id',
         email: 'test@example.com'
-      }
+      } as SupabaseUser
       userData = {
         credit_balance: 100
-      }
+      } as DatabaseUser
     } else {
       // Get user from auth
       const authHeader = request.headers.get('authorization')
@@ -62,16 +53,13 @@ export async function POST(request: NextRequest) {
       }
 
       const token = authHeader.replace('Bearer ', '')
-      const isDev = (process.env.NODE_ENV as string) === 'development'
-      const { data: { user: authUser }, error: authError } = isDev
-        ? { data: { user: user }, error: null }
-        : await supabase.auth.getUser(token)
+      const { data: { user: authUser }, error: authError } = await supabase.auth.getUser(token)
 
       if (authError || !authUser) {
         return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
       }
 
-      user = authUser
+      user = authUser as SupabaseUser
 
       // Check user's credit balance
       const { data: userDataResult, error: userError } = await supabaseAdmin
@@ -84,7 +72,7 @@ export async function POST(request: NextRequest) {
         return NextResponse.json({ error: 'User not found' }, { status: 404 })
       }
 
-      userData = userDataResult
+      userData = userDataResult as DatabaseUser
 
       if (userData.credit_balance < creditCost) {
         return NextResponse.json({
@@ -95,9 +83,14 @@ export async function POST(request: NextRequest) {
       }
     }
 
+    // Check if user is available
+    if (!user) {
+      return NextResponse.json({ error: 'User not authenticated' }, { status: 401 })
+    }
+
     // Upload file to Supabase storage
     const fileName = `${user.id}/${Date.now()}-${file.name}`
-    const { data: uploadData, error: uploadError } = await supabase.storage
+    const { error: uploadError } = await supabase.storage
       .from('photos')
       .upload(fileName, file, {
         cacheControl: '3600',
@@ -142,6 +135,11 @@ export async function POST(request: NextRequest) {
 
     // Skip credit operations in development mode
     if (process.env.NODE_ENV !== 'development') {
+      // Check if userData is available
+      if (!userData) {
+        return NextResponse.json({ error: 'User data not available' }, { status: 500 })
+      }
+
       // Deduct credits from user balance
       const { error: updateError } = await supabaseAdmin
         .from('users')
@@ -176,7 +174,7 @@ export async function POST(request: NextRequest) {
       enhancedImageUrl: enhanced_image_url,
       jobId: job_id,
       creditsUsed: creditCost,
-      remainingCredits: userData.credit_balance - creditCost,
+      remainingCredits: userData ? userData.credit_balance - creditCost : 0,
       enhancementType
     })
 

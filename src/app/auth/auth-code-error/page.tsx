@@ -23,8 +23,8 @@ export default function AuthCodeErrorPage() {
             </p>
             <ul className="list-disc list-inside text-gray-600 dark:text-gray-300 space-y-2">
               <li>Sign in again with your email and password</li>
-              <li>Use the "Forgot Password" link if you've forgotten your password</li>
-              <li>Try signing up if you don't have an account yet</li>
+              <li>Use the &quot;Forgot Password&quot; link if you&apos;ve forgotten your password</li>
+              <li>Try signing up if you don&apos;t have an account yet</li>
             </ul>
           </div>
 

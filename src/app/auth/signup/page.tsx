@@ -2,7 +2,6 @@
 
 import { useState } from 'react'
 import { useAuth } from '@/components/providers/AuthProvider'
-import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { Button } from '@/components/Button'
 
@@ -14,7 +13,6 @@ export default function SignUpPage() {
   const [error, setError] = useState('')
   const [success, setSuccess] = useState('')
   const { signUp, signInWithOAuth } = useAuth()
-  const router = useRouter()
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -66,7 +64,7 @@ export default function SignUpPage() {
             Create your account
           </h2>
           <p className="mt-2 text-gray-600 dark:text-gray-400">
-            Join Wayne's AI Enhancer today
+            Join Wayne&apos;s AI Enhancer today
           </p>
         </div>
 

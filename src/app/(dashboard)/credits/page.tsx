@@ -1,6 +1,5 @@
 'use client'
 
-import { useState } from 'react'
 import { Button } from '@/components/Button'
 
 interface CreditPackage {
@@ -13,7 +12,6 @@ interface CreditPackage {
 }
 
 export default function CreditsPage() {
-  const [selectedPackage, setSelectedPackage] = useState<string | null>(null)
 
   const creditPackages: CreditPackage[] = [
     {
@@ -60,7 +58,6 @@ export default function CreditsPage() {
   ]
 
   const handlePurchase = (packageId: string) => {
-    setSelectedPackage(packageId)
     // In a real app, this would integrate with a payment processor
     alert(`Purchase initiated for ${packageId} package`)
   }

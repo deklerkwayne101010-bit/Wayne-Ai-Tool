@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import OpenAI from 'openai'
 import { supabase, supabaseAdmin } from '@/lib/supabase'
+import { SupabaseUser, DatabaseUser } from '@/types'
 
 const openai = new OpenAI({
   apiKey: process.env.OPENAI_API_KEY,
@@ -10,8 +11,8 @@ const CREDITS_COST = 10 // Cost in credits for generating a description
 
 export async function POST(request: NextRequest) {
   try {
-    let user: any = null
-    let userData: any = null
+    let user: SupabaseUser | null = null
+    let userData: DatabaseUser | null = null
 
     // Development bypass - create mock user
     if (process.env.NODE_ENV === 'development') {

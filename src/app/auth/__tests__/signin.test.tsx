@@ -1,7 +1,6 @@
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import SignInPage from '../signin/page'
-import { AuthProvider } from '@/components/providers/AuthProvider'
 
 // Mock Next.js router
 const mockPush = jest.fn()
@@ -121,7 +120,7 @@ describe('SignInPage', () => {
 
       // Mock search params with redirectTo
       const mockSearchParamsWithRedirect = new URLSearchParams('redirectTo=/custom-path')
-      jest.mocked(require('next/navigation').useSearchParams).mockReturnValue(mockSearchParamsWithRedirect)
+      jest.mocked(jest.requireMock('next/navigation').useSearchParams).mockReturnValue(mockSearchParamsWithRedirect)
 
       render(<SignInPage />)
 

@@ -13,7 +13,7 @@ interface Contact {
 }
 
 export default function CRMPage() {
-  const [contacts, setContacts] = useState<Contact[]>([
+  const [contacts] = useState<Contact[]>([
     {
       id: '1',
       name: 'John Smith',

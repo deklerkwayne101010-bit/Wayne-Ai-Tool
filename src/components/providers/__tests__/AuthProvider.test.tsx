@@ -1,7 +1,6 @@
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { AuthProvider, useAuth } from '../AuthProvider'
-import { supabase } from '@/lib/supabase'
 
 // Mock Supabase with proper typing
 const mockGetSession = jest.fn()

@@ -5,7 +5,7 @@ export default function Home() {
       <header className="container mx-auto px-4 py-8">
         <div className="text-center">
           <h1 className="text-4xl md:text-6xl font-bold text-gray-900 dark:text-white mb-4">
-            Wayne's AI Enhancer
+            Wayne&apos;s AI Enhancer
           </h1>
           <p className="text-xl md:text-2xl text-gray-600 dark:text-gray-300 mb-8">
             AI-Powered Tools for Real Estate Professionals
@@ -91,7 +91,7 @@ export default function Home() {
       <footer className="bg-gray-900 text-white py-8 mt-16">
         <div className="container mx-auto px-4 text-center">
           <p className="text-gray-400">
-            © 2024 Wayne's AI Enhancer. All rights reserved.
+            © 2024 Wayne&apos;s AI Enhancer. All rights reserved.
           </p>
         </div>
       </footer>

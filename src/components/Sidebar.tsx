@@ -1,6 +1,5 @@
 'use client'
 
-import { useState } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import {
@@ -89,7 +88,7 @@ export function Sidebar({ isOpen, onToggle }: SidebarProps) {
               <span className="text-white font-bold text-sm">W</span>
             </div>
             <h2 className="text-xl font-bold text-gray-900 dark:text-white">
-              Wayne's AI
+              Wayne&apos;s AI
             </h2>
           </div>
           <button
@@ -145,7 +144,7 @@ export function Sidebar({ isOpen, onToggle }: SidebarProps) {
         {/* Footer */}
         <div className="absolute bottom-0 left-0 right-0 p-4 border-t border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800">
           <div className="text-xs text-gray-500 dark:text-gray-400 text-center">
-            © 2024 Wayne's AI Enhancer
+            © 2024 Wayne&apos;s AI Enhancer
           </div>
         </div>
       </div>

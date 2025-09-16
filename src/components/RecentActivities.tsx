@@ -74,7 +74,7 @@ export function RecentActivities({ activities }: RecentActivitiesProps) {
             </p>
           </div>
         ) : (
-          activities.map((activity, index) => {
+          activities.map((activity) => {
             const Icon = activityIcons[activity.type]
             const colorClass = activityColors[activity.type]
 

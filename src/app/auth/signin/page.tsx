@@ -53,7 +53,7 @@ export default function SignInPage() {
             Sign in to your account
           </h2>
           <p className="mt-2 text-gray-600 dark:text-gray-400">
-            Welcome back to Wayne's AI Enhancer
+            Welcome back to Wayne&apos;s AI Enhancer
           </p>
         </div>
 
@@ -161,7 +161,7 @@ export default function SignInPage() {
 
           <div className="mt-6 text-center">
             <p className="text-sm text-gray-600 dark:text-gray-400">
-              Don't have an account?{' '}
+              Don&apos;t have an account?{' '}
               <Link
                 href="/auth/signup"
                 className="font-medium text-blue-600 hover:text-blue-500 dark:text-blue-400"

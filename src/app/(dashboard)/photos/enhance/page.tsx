@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import Image from 'next/image'
 import { Button } from '@/components/Button'
 
 export default function PhotoEnhancementPage() {
@@ -140,9 +141,11 @@ export default function PhotoEnhancementPage() {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 {processedImages.map((image, index) => (
                   <div key={index} className="relative group">
-                    <img
+                    <Image
                       src={image}
                       alt={`Enhanced photo ${index + 1}`}
+                      width={400}
+                      height={192}
                       className="w-full h-48 object-cover rounded-lg shadow-md"
                     />
                     <div className="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-30 transition-all duration-200 rounded-lg flex items-center justify-center">

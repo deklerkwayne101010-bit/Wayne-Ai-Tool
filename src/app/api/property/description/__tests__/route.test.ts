@@ -36,7 +36,7 @@ describe('/api/property/description', () => {
         get: jest.fn()
       },
       json: jest.fn()
-    } as any
+    } as unknown as NextRequest
   })
 
   describe('Authentication', () => {

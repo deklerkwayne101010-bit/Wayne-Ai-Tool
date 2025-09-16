@@ -76,7 +76,7 @@ export function QuickActions() {
       </div>
 
       <div className="relative grid grid-cols-1 sm:grid-cols-2 gap-4">
-        {quickActions.map((action, index) => (
+        {quickActions.map((action) => (
           <Link key={action.id} href={action.href}>
             <div className="group relative p-5 rounded-xl border border-gray-200/60 dark:border-gray-600/60 hover:border-gray-300 dark:hover:border-gray-500 transition-all duration-300 cursor-pointer bg-white/60 dark:bg-gray-800/60 backdrop-blur-sm hover:bg-white dark:hover:bg-gray-800 hover:shadow-lg hover:scale-[1.02] hover:-translate-y-1">
               {/* Card background gradient */}

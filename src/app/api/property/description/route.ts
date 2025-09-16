@@ -3,10 +3,6 @@ import OpenAI from 'openai'
 import { supabase, supabaseAdmin } from '@/lib/supabase'
 import { SupabaseUser, DatabaseUser } from '@/types'
 
-const openai = new OpenAI({
-  apiKey: process.env.OPENAI_API_KEY,
-})
-
 const CREDITS_COST = 10 // Cost in credits for generating a description
 
 export async function POST(request: NextRequest) {
@@ -87,6 +83,17 @@ export async function POST(request: NextRequest) {
     } = body
 
     // All fields are now optional - no validation required
+
+    // Check if OpenAI API key is configured
+    if (!process.env.OPENAI_API_KEY || process.env.OPENAI_API_KEY === 'sk-placeholder-key-1234567890') {
+      return NextResponse.json({
+        error: 'OpenAI API key not configured. Please set OPENAI_API_KEY environment variable.'
+      }, { status: 500 })
+    }
+
+    const openai = new OpenAI({
+      apiKey: process.env.OPENAI_API_KEY,
+    })
 
     // Create comprehensive SEO-optimized prompt for OpenAI
     const prompt = `You are a professional real estate copywriter specializing in creating compelling, SEO-optimized property descriptions for Property24 listings. Generate an amazing property description that will rank well in search results and attract serious buyers.

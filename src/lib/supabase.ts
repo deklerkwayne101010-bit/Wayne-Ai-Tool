@@ -1,12 +1,28 @@
 import { createClient } from '@supabase/supabase-js'
 
-const supabaseUrl = process.env.PUBLIC_SUPABASE_URL || 'https://demo.supabase.co'
-const supabaseAnonKey = process.env.PUBLIC_SUPABASE_ANON_KEY || 'demo-key'
-const supabaseServiceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY
 const supabaseDatabaseUrl = process.env.SUPABASE_DATABASE_URL
+const supabaseAnonKey = process.env.SUPABASE_ANON_KEY
+const supabaseServiceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY
+
+// Function to extract Supabase project URL from database URL
+function getSupabaseUrl(databaseUrl: string): string {
+  if (!databaseUrl || databaseUrl === 'your_supabase_database_url_here') {
+    return 'https://demo.supabase.co'
+  }
+  try {
+    const url = new URL(databaseUrl)
+    const host = url.host // e.g., db.project-ref.supabase.co
+    const projectRef = host.replace(/^db\./, '').replace(/\.supabase\.co$/, '')
+    return `https://${projectRef}.supabase.co`
+  } catch {
+    throw new Error(`Invalid SUPABASE_DATABASE_URL format: ${databaseUrl}`)
+  }
+}
+
+const supabaseUrl = supabaseDatabaseUrl ? getSupabaseUrl(supabaseDatabaseUrl) : 'https://demo.supabase.co'
 
 // Create Supabase client for client-side operations (limited permissions)
-export const supabase = createClient(supabaseUrl, supabaseAnonKey, {
+export const supabase = createClient(supabaseUrl, supabaseAnonKey || 'demo-key', {
   auth: {
     persistSession: true
   }
@@ -14,7 +30,7 @@ export const supabase = createClient(supabaseUrl, supabaseAnonKey, {
 
 // Create Supabase client for server-side operations (elevated permissions)
 // This client bypasses RLS and has full database access
-export const supabaseAdmin = createClient(supabaseUrl, supabaseServiceRoleKey || supabaseAnonKey, {
+export const supabaseAdmin = createClient(supabaseUrl, supabaseServiceRoleKey || supabaseAnonKey || 'demo-key', {
   auth: {
     autoRefreshToken: false,
     persistSession: false

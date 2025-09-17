@@ -1,10 +1,11 @@
 import { createClient } from '@supabase/supabase-js'
 
 const supabaseDatabaseUrl = process.env.SUPABASE_DATABASE_URL
-const supabaseAnonKey = process.env.SUPABASE_ANON_KEY
+const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL
+const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
 const supabaseServiceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY
 
-// Function to extract Supabase project URL from database URL
+// Function to extract Supabase project URL from database URL (fallback)
 function getSupabaseUrl(databaseUrl: string): string {
   if (!databaseUrl || databaseUrl === 'your_supabase_database_url_here') {
     return 'https://demo.supabase.co'
@@ -19,10 +20,10 @@ function getSupabaseUrl(databaseUrl: string): string {
   }
 }
 
-const supabaseUrl = supabaseDatabaseUrl ? getSupabaseUrl(supabaseDatabaseUrl) : 'https://demo.supabase.co'
+const finalSupabaseUrl = supabaseUrl || (supabaseDatabaseUrl ? getSupabaseUrl(supabaseDatabaseUrl) : 'https://demo.supabase.co')
 
 // Create Supabase client for client-side operations (limited permissions)
-export const supabase = createClient(supabaseUrl, supabaseAnonKey || 'demo-key', {
+export const supabase = createClient(finalSupabaseUrl, supabaseAnonKey || 'demo-key', {
   auth: {
     persistSession: true
   }
@@ -30,7 +31,7 @@ export const supabase = createClient(supabaseUrl, supabaseAnonKey || 'demo-key',
 
 // Create Supabase client for server-side operations (elevated permissions)
 // This client bypasses RLS and has full database access
-export const supabaseAdmin = createClient(supabaseUrl, supabaseServiceRoleKey || supabaseAnonKey || 'demo-key', {
+export const supabaseAdmin = createClient(finalSupabaseUrl, supabaseServiceRoleKey || supabaseAnonKey || 'demo-key', {
   auth: {
     autoRefreshToken: false,
     persistSession: false

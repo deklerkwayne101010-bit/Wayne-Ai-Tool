@@ -43,8 +43,8 @@ export async function POST(request: NextRequest) {
 
     // Get authenticated user
     const supabaseServer = createServerClient(
-      process.env.NEXT_PUBLIC_SUPABASE_URL!,
-      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+      process.env.PUBLIC_SUPABASE_URL!,
+      process.env.PUBLIC_SUPABASE_ANON_KEY!,
       {
         cookies: {
           get(name: string) {
@@ -196,8 +196,8 @@ export async function POST(request: NextRequest) {
 export async function GET(request: NextRequest) {
   try {
     const supabaseServer = createServerClient(
-      process.env.NEXT_PUBLIC_SUPABASE_URL!,
-      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+      process.env.PUBLIC_SUPABASE_URL!,
+      process.env.PUBLIC_SUPABASE_ANON_KEY!,
       {
         cookies: {
           get(name: string) {

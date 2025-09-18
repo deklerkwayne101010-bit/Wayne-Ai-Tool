@@ -10,7 +10,10 @@ import {
   CreditCard,
   Settings,
   Menu,
-  X
+  X,
+  Palette,
+  Sparkles,
+  BarChart3
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 
@@ -24,31 +27,50 @@ const navigationItems = [
     name: 'Dashboard',
     href: '/dashboard',
     icon: Home,
+    description: 'Overview & Analytics',
+    badge: null,
   },
   {
     name: 'AI Property Descriptions',
     href: '/property/description',
     icon: FileText,
+    description: 'Generate compelling descriptions',
+    badge: 'Popular',
   },
   {
     name: 'Photo Enhancement',
     href: '/photos/enhance',
     icon: Image,
+    description: 'AI-powered photo editing',
+    badge: null,
+  },
+  {
+    name: 'Design Editor',
+    href: '/design-editor',
+    icon: Palette,
+    description: 'Create marketing materials',
+    badge: 'New',
   },
   {
     name: 'CRM',
     href: '/crm',
     icon: Users,
+    description: 'Manage leads & clients',
+    badge: null,
   },
   {
     name: 'Credits',
     href: '/credits',
     icon: CreditCard,
+    description: 'Purchase & manage credits',
+    badge: null,
   },
   {
     name: 'Settings',
     href: '/dashboard/settings',
     icon: Settings,
+    description: 'Account & preferences',
+    badge: null,
   },
 ]
 
@@ -60,7 +82,7 @@ export function Sidebar({ isOpen, onToggle }: SidebarProps) {
       {/* Skip to main content link for accessibility */}
       <a
         href="#main-content"
-        className="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 bg-blue-600 text-white px-4 py-2 rounded-lg z-50"
+        className="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 bg-blue-500 text-white px-4 py-2 rounded-lg z-50 shadow-lg"
       >
         Skip to main content
       </a>
@@ -68,7 +90,7 @@ export function Sidebar({ isOpen, onToggle }: SidebarProps) {
       {/* Mobile overlay */}
       {isOpen && (
         <div
-          className="fixed inset-0 z-40 bg-black bg-opacity-50 lg:hidden"
+          className="fixed inset-0 z-40 bg-black/50 backdrop-blur-sm lg:hidden"
           onClick={onToggle}
           role="presentation"
           aria-hidden="true"
@@ -78,40 +100,53 @@ export function Sidebar({ isOpen, onToggle }: SidebarProps) {
       {/* Sidebar */}
       <div
         className={cn(
-          'fixed inset-y-0 left-0 z-50 w-64 bg-white dark:bg-gray-800 border-r border-gray-200 dark:border-gray-700 transform transition-all duration-300 ease-in-out lg:relative lg:translate-x-0 lg:shadow-none',
+          'fixed inset-y-0 left-0 z-50 w-72 bg-card border-r border-border shadow-2xl transform transition-all duration-300 ease-in-out lg:relative lg:translate-x-0 lg:shadow-none',
           isOpen ? 'translate-x-0' : '-translate-x-full'
         )}
       >
-        <div className="flex items-center justify-between h-16 px-6 border-b border-gray-200 dark:border-gray-700 bg-gradient-to-r from-blue-50 to-indigo-50 dark:from-gray-800 dark:to-gray-700">
-          <div className="flex items-center space-x-3">
-            <div className="w-8 h-8 bg-gradient-to-br from-blue-600 to-indigo-600 rounded-lg flex items-center justify-center">
-              <span className="text-white font-bold text-sm">W</span>
+        {/* Header */}
+        <div className="flex items-center justify-between h-20 px-6 border-b border-border bg-gradient-to-r from-primary/5 via-primary/10 to-primary/5">
+          <div className="flex items-center space-x-4">
+            <div className="relative">
+              <div className="w-12 h-12 bg-gradient-to-br from-primary to-primary/80 rounded-2xl flex items-center justify-center shadow-lg">
+                <Sparkles className="h-6 w-6 text-primary-foreground" />
+              </div>
+              <div className="absolute -top-1 -right-1 w-4 h-4 bg-success rounded-full border-2 border-card animate-pulse"></div>
             </div>
-            <h2 className="text-xl font-bold text-gray-900 dark:text-white">
-              Wayne&apos;s AI
-            </h2>
+            <div>
+              <h2 className="text-xl font-bold text-foreground leading-tight">
+                Wayne's AI
+              </h2>
+              <p className="text-xs text-muted-foreground font-medium">
+                Real Estate Suite
+              </p>
+            </div>
           </div>
           <button
             onClick={onToggle}
-            className="p-2 rounded-lg text-gray-400 hover:text-gray-600 hover:bg-gray-100 dark:hover:bg-gray-700 lg:hidden transition-colors duration-200"
+            className="p-2 rounded-xl text-muted-foreground hover:text-foreground hover:bg-accent lg:hidden transition-all duration-200 hover:scale-105"
+            aria-label="Close sidebar"
           >
             <X className="h-5 w-5" />
           </button>
         </div>
 
-        <nav className="mt-6 px-4" role="navigation" aria-label="Main navigation">
-          <ul className="space-y-1" role="menubar">
-            {navigationItems.map((item) => {
+        {/* Navigation */}
+        <nav className="flex-1 mt-6 px-4 pb-4 overflow-y-auto" role="navigation" aria-label="Main navigation">
+          <div className="space-y-2">
+            {navigationItems.map((item, index) => {
               const isActive = pathname === item.href
               return (
-                <li key={item.name} role="none">
+                <div key={item.name} className="animate-slide-in-left" style={{ animationDelay: `${index * 50}ms` }}>
                   <Link
                     href={item.href}
                     className={cn(
-                      'group flex items-center px-4 py-3 text-sm font-medium rounded-xl transition-all duration-200 relative overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2',
+                      'group relative flex items-center px-4 py-4 text-sm font-medium rounded-2xl transition-all duration-300 overflow-hidden',
+                      'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2',
+                      'hover:shadow-lg hover:scale-[1.02] active:scale-[0.98]',
                       isActive
-                        ? 'bg-gradient-to-r from-blue-50 to-indigo-50 text-blue-700 border-r-4 border-blue-600 shadow-sm dark:from-blue-900/30 dark:to-indigo-900/30 dark:text-blue-300 dark:border-blue-400'
-                        : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900 hover:translate-x-1 dark:text-gray-300 dark:hover:bg-gray-700 dark:hover:text-white'
+                        ? 'bg-gradient-to-r from-primary/10 via-primary/15 to-primary/10 text-primary border border-primary/20 shadow-md'
+                        : 'text-muted-foreground hover:bg-accent hover:text-foreground hover:translate-x-1'
                     )}
                     onClick={() => {
                       // Close sidebar on mobile after navigation
@@ -122,29 +157,71 @@ export function Sidebar({ isOpen, onToggle }: SidebarProps) {
                     role="menuitem"
                     aria-current={isActive ? 'page' : undefined}
                   >
-                    <div className={cn(
-                      'flex items-center justify-center w-8 h-8 rounded-lg mr-3 transition-all duration-200',
-                      isActive
-                        ? 'bg-blue-100 text-blue-600 dark:bg-blue-800 dark:text-blue-300'
-                        : 'bg-gray-100 text-gray-500 group-hover:bg-gray-200 dark:bg-gray-700 dark:text-gray-400 dark:group-hover:bg-gray-600'
-                    )} aria-hidden="true">
-                      <item.icon className="h-4 w-4" />
-                    </div>
-                    <span className="font-medium">{item.name}</span>
+                    {/* Background gradient on hover */}
+                    <div className="absolute inset-0 bg-gradient-to-r from-primary/5 to-primary/10 opacity-0 group-hover:opacity-100 transition-opacity duration-300 rounded-2xl" />
+
+                    {/* Active indicator */}
                     {isActive && (
-                      <div className="absolute inset-0 bg-gradient-to-r from-blue-500/10 to-indigo-500/10 rounded-xl animate-pulse" aria-hidden="true" />
+                      <div className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-8 bg-blue-500 rounded-r-full" />
                     )}
+
+                    <div className={cn(
+                      'relative flex items-center justify-center w-10 h-10 rounded-xl mr-4 transition-all duration-300 shadow-sm',
+                      isActive
+                        ? 'bg-blue-500 text-white shadow-blue-500/25'
+                        : 'bg-muted text-muted-foreground group-hover:bg-accent group-hover:text-accent-foreground'
+                    )} aria-hidden="true">
+                      <item.icon className="h-5 w-5" />
+                    </div>
+
+                    <div className="flex-1 min-w-0 relative">
+                      <div className="flex items-center justify-between">
+                        <span className={cn(
+                          'font-semibold truncate',
+                          isActive ? 'text-primary' : 'text-foreground'
+                        )}>
+                          {item.name}
+                        </span>
+                        {item.badge && (
+                          <span className={cn(
+                            'ml-2 px-2 py-0.5 text-xs font-medium rounded-full',
+                            item.badge === 'New' && 'bg-success/20 text-success border border-success/30',
+                            item.badge === 'Popular' && 'bg-warning/20 text-warning border border-warning/30',
+                            item.badge === 'Pro' && 'bg-blue-500/20 text-blue-500 border border-blue-500/30'
+                          )}>
+                            {item.badge}
+                          </span>
+                        )}
+                      </div>
+                      <p className="text-xs text-muted-foreground mt-0.5 truncate">
+                        {item.description}
+                      </p>
+                    </div>
+
+                    {/* Hover arrow */}
+                    <div className="opacity-0 group-hover:opacity-100 transition-opacity duration-300 ml-2">
+                      <svg className="w-4 h-4 text-muted-foreground" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+                      </svg>
+                    </div>
                   </Link>
-                </li>
+                </div>
               )
             })}
-          </ul>
+          </div>
         </nav>
 
         {/* Footer */}
-        <div className="absolute bottom-0 left-0 right-0 p-4 border-t border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800">
-          <div className="text-xs text-gray-500 dark:text-gray-400 text-center">
-            © 2024 Wayne&apos;s AI Enhancer
+        <div className="p-4 border-t border-border bg-muted/30">
+          <div className="flex items-center justify-between">
+            <div className="text-xs text-muted-foreground">
+              <div className="font-medium text-foreground">Wayne's AI Suite</div>
+              <div>v2.1.0 • 2024</div>
+            </div>
+            <div className="flex items-center space-x-1">
+              <div className="w-2 h-2 bg-success rounded-full animate-pulse"></div>
+              <span className="text-xs text-muted-foreground font-medium">Online</span>
+            </div>
           </div>
         </div>
       </div>
@@ -156,7 +233,7 @@ export function MobileMenuButton({ onClick }: { onClick: () => void }) {
   return (
     <button
       onClick={onClick}
-      className="p-2 rounded-md text-gray-400 hover:text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-700 lg:hidden"
+      className="p-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-accent lg:hidden transition-colors duration-200"
     >
       <Menu className="h-6 w-6" />
     </button>

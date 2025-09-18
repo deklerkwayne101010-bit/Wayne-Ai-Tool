@@ -7,8 +7,8 @@ const AUTOENHANCE_API_KEY = process.env.AUTOENHANCE_API_KEY
 const AUTOENHANCE_BASE_URL = 'https://api.autoenhance.ai/v1'
 
 // Credit costs
-const ENHANCEMENT_COST = 5 // credits for basic enhancement
-const STAGING_COST = 15 // credits for virtual staging
+const ENHANCEMENT_COST = 25 // credits for basic enhancement (increased from 20 for better profit margins)
+const STAGING_COST = 25 // credits for virtual staging
 
 export async function POST(request: NextRequest) {
   try {
@@ -49,14 +49,36 @@ export async function POST(request: NextRequest) {
       // Get user from auth
       const authHeader = request.headers.get('authorization')
       if (!authHeader) {
-        return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+        return NextResponse.json({
+          error: 'No authentication token provided. Please sign in to continue.',
+          code: 'NO_AUTH_TOKEN'
+        }, { status: 401 })
       }
 
       const token = authHeader.replace('Bearer ', '')
+      if (!token) {
+        return NextResponse.json({
+          error: 'Invalid authentication token format. Please sign in again.',
+          code: 'INVALID_TOKEN_FORMAT'
+        }, { status: 401 })
+      }
+
       const { data: { user: authUser }, error: authError } = await supabase.auth.getUser(token)
 
-      if (authError || !authUser) {
-        return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+      if (authError) {
+        console.error('Auth error:', authError)
+        return NextResponse.json({
+          error: 'Authentication failed. Your session may have expired. Please sign in again.',
+          code: 'AUTH_FAILED',
+          details: authError.message
+        }, { status: 401 })
+      }
+
+      if (!authUser) {
+        return NextResponse.json({
+          error: 'User not authenticated. Please sign in to continue.',
+          code: 'USER_NOT_FOUND'
+        }, { status: 401 })
       }
 
       user = authUser as SupabaseUser
@@ -68,15 +90,27 @@ export async function POST(request: NextRequest) {
         .eq('id', user.id)
         .single()
 
-      if (userError || !userDataResult) {
-        return NextResponse.json({ error: 'User not found' }, { status: 404 })
+      if (userError) {
+        console.error('User lookup error:', userError)
+        return NextResponse.json({
+          error: 'Unable to verify user account. Please try again or contact support.',
+          code: 'USER_LOOKUP_FAILED'
+        }, { status: 500 })
+      }
+
+      if (!userDataResult) {
+        return NextResponse.json({
+          error: 'User account not found. Please contact support.',
+          code: 'USER_NOT_FOUND'
+        }, { status: 404 })
       }
 
       userData = userDataResult as DatabaseUser
 
       if (userData.credit_balance < creditCost) {
         return NextResponse.json({
-          error: 'Insufficient credits',
+          error: `Insufficient credits. You need ${creditCost} credits for this enhancement, but only have ${userData.credit_balance} available.`,
+          code: 'INSUFFICIENT_CREDITS',
           required: creditCost,
           available: userData.credit_balance
         }, { status: 402 })

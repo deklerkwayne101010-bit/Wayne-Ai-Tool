@@ -2,43 +2,90 @@ import { NextRequest, NextResponse } from 'next/server'
 import { createServerClient } from '@supabase/ssr'
 
 interface PurchaseRequest {
-  credits: number
-  amount: number
+  credits?: number
+  amount?: number
+  subscriptionType?: 'professional' | 'business' | 'enterprise'
 }
 
 const CREDIT_PACKAGES = {
   100: 50,    // 100 credits = R50
   500: 225,   // 500 credits = R225
-  1000: 400   // 1000 credits = R400
+  1000: 400,  // 1000 credits = R400
+  2000: 750   // 2000 credits = R750
+}
+
+const SUBSCRIPTION_PACKAGES = {
+  professional: {
+    credits: 500,
+    price: 299,    // R299/month
+    name: 'Professional'
+  },
+  business: {
+    credits: 1000,
+    price: 599,    // R599/month
+    name: 'Business'
+  },
+  enterprise: {
+    credits: 2000,
+    price: 999,    // R999/month
+    name: 'Enterprise'
+  }
 }
 
 export async function POST(request: NextRequest) {
   try {
     const body: PurchaseRequest = await request.json()
-    const { credits, amount } = body
+    const { credits, amount, subscriptionType } = body
 
-    // Validate input
-    if (!credits || !amount) {
-      return NextResponse.json(
-        { error: 'Credits and amount are required' },
-        { status: 400 }
-      )
-    }
+    let finalCredits: number
+    let finalAmount: number
+    let purchaseType: string
+    let packageName: string
 
-    // Validate credit package
-    if (!CREDIT_PACKAGES[credits as keyof typeof CREDIT_PACKAGES]) {
-      return NextResponse.json(
-        { error: 'Invalid credit package' },
-        { status: 400 }
-      )
-    }
+    // Determine purchase type
+    if (subscriptionType) {
+      // Subscription purchase
+      if (!SUBSCRIPTION_PACKAGES[subscriptionType as keyof typeof SUBSCRIPTION_PACKAGES]) {
+        return NextResponse.json(
+          { error: 'Invalid subscription type' },
+          { status: 400 }
+        )
+      }
 
-    // Validate amount matches package price
-    if (CREDIT_PACKAGES[credits as keyof typeof CREDIT_PACKAGES] !== amount) {
-      return NextResponse.json(
-        { error: 'Amount does not match credit package price' },
-        { status: 400 }
-      )
+      const subscription = SUBSCRIPTION_PACKAGES[subscriptionType as keyof typeof SUBSCRIPTION_PACKAGES]
+      finalCredits = subscription.credits
+      finalAmount = subscription.price
+      purchaseType = 'subscription'
+      packageName = subscription.name
+    } else {
+      // Credit package purchase
+      if (!credits || !amount) {
+        return NextResponse.json(
+          { error: 'Credits and amount are required for credit packages' },
+          { status: 400 }
+        )
+      }
+
+      // Validate credit package
+      if (!CREDIT_PACKAGES[credits as keyof typeof CREDIT_PACKAGES]) {
+        return NextResponse.json(
+          { error: 'Invalid credit package' },
+          { status: 400 }
+        )
+      }
+
+      // Validate amount matches package price
+      if (CREDIT_PACKAGES[credits as keyof typeof CREDIT_PACKAGES] !== amount) {
+        return NextResponse.json(
+          { error: 'Amount does not match credit package price' },
+          { status: 400 }
+        )
+      }
+
+      finalCredits = credits
+      finalAmount = amount
+      purchaseType = 'credit_package'
+      packageName = `${credits} Credits`
     }
 
     // Get authenticated user
@@ -68,11 +115,11 @@ export async function POST(request: NextRequest) {
       .from('transactions')
       .insert({
         user_id: user.id,
-        type: 'credit_purchase',
-        amount: amount,
-        credits: credits,
+        type: purchaseType,
+        amount: finalAmount,
+        credits: finalCredits,
         status: 'pending',
-        reference: `credit_purchase_${Date.now()}_${user.id.slice(-8)}`
+        reference: `${purchaseType}_${Date.now()}_${user.id.slice(-8)}`
       })
       .select()
       .single()
@@ -146,9 +193,9 @@ export async function POST(request: NextRequest) {
         .from('credits')
         .insert({
           user_id: user.id,
-          amount: credits,
+          amount: finalCredits,
           type: 'purchase',
-          description: `Purchased ${credits} credits for R${amount}`
+          description: `Purchased ${packageName} for R${finalAmount}`
         })
 
       if (creditLogError) {
@@ -160,12 +207,14 @@ export async function POST(request: NextRequest) {
         success: true,
         transaction: {
           id: transaction.id,
-          credits: credits,
-          amount: amount,
+          credits: finalCredits,
+          amount: finalAmount,
+          package_name: packageName,
+          purchase_type: purchaseType,
           new_balance: newBalance,
           status: 'completed'
         },
-        message: `Successfully purchased ${credits} credits`
+        message: `Successfully purchased ${packageName}`
       })
 
     } catch (paymentError) {
@@ -220,7 +269,7 @@ export async function GET(request: NextRequest) {
       .from('transactions')
       .select('*')
       .eq('user_id', user.id)
-      .eq('type', 'credit_purchase')
+      .in('type', ['credit_purchase', 'subscription'])
       .order('created_at', { ascending: false })
       .limit(50)
 

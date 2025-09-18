@@ -1,13 +1,28 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import Image from 'next/image'
+import { useRouter } from 'next/navigation'
 import { Button } from '@/components/Button'
+import { useAuth } from '@/components/providers/AuthProvider'
 
 export default function PhotoEnhancementPage() {
   const [selectedFiles, setSelectedFiles] = useState<File[]>([])
   const [isProcessing, setIsProcessing] = useState(false)
   const [processedImages, setProcessedImages] = useState<string[]>([])
+  const [authError, setAuthError] = useState<string | null>(null)
+  const { user, session, loading } = useAuth()
+  const router = useRouter()
+
+  // Check authentication on component mount
+  useEffect(() => {
+    if (!loading && !user) {
+      setAuthError('You must be logged in to enhance photos. Redirecting to login...')
+      setTimeout(() => {
+        router.push('/auth/signin?redirectTo=/dashboard/photos/enhance')
+      }, 2000)
+    }
+  }, [user, loading, router])
 
   const handleFileSelect = (event: React.ChangeEvent<HTMLInputElement>) => {
     const files = Array.from(event.target.files || [])
@@ -17,7 +32,15 @@ export default function PhotoEnhancementPage() {
   const handleEnhance = async () => {
     if (selectedFiles.length === 0) return
 
+    // Check authentication before proceeding
+    if (!user || !session) {
+      setAuthError('You must be logged in to enhance photos. Please sign in and try again.')
+      router.push('/auth/signin?redirectTo=/dashboard/photos/enhance')
+      return
+    }
+
     setIsProcessing(true)
+    setAuthError(null)
     const processedImages: string[] = []
 
     try {
@@ -30,10 +53,26 @@ export default function PhotoEnhancementPage() {
         const response = await fetch('/api/photos/enhance', {
           method: 'POST',
           body: formData,
+          headers: {
+            'Authorization': `Bearer ${session.access_token}`,
+          },
         })
 
         if (!response.ok) {
           const errorData = await response.json()
+
+          // Handle specific authentication errors
+          if (response.status === 401) {
+            setAuthError('Your session has expired. Please sign in again.')
+            router.push('/auth/signin?redirectTo=/dashboard/photos/enhance')
+            return
+          }
+
+          // Handle insufficient credits
+          if (response.status === 402) {
+            throw new Error(`Insufficient credits. You need ${errorData.required} credits but only have ${errorData.available}.`)
+          }
+
           throw new Error(errorData.error || 'Failed to enhance image')
         }
 
@@ -44,10 +83,51 @@ export default function PhotoEnhancementPage() {
       setProcessedImages(processedImages)
     } catch (error) {
       console.error('Error enhancing photos:', error)
-      alert(`Error enhancing photos: ${error instanceof Error ? error.message : 'Unknown error'}`)
+      const errorMessage = error instanceof Error ? error.message : 'Unknown error occurred'
+      alert(`Error enhancing photos: ${errorMessage}`)
     } finally {
       setIsProcessing(false)
     }
+  }
+
+  // Show loading state
+  if (loading) {
+    return (
+      <div className="max-w-6xl mx-auto">
+        <div className="flex items-center justify-center min-h-[400px]">
+          <div className="text-center">
+            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
+            <p className="text-gray-600 dark:text-gray-400">Loading...</p>
+          </div>
+        </div>
+      </div>
+    )
+  }
+
+  // Show authentication error
+  if (authError) {
+    return (
+      <div className="max-w-6xl mx-auto">
+        <div className="flex items-center justify-center min-h-[400px]">
+          <div className="text-center">
+            <div className="w-16 h-16 mx-auto mb-4 bg-red-100 dark:bg-red-900/30 rounded-full flex items-center justify-center">
+              <svg className="w-8 h-8 text-red-600 dark:text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L4.082 16.5c-.77.833.192 2.5 1.732 2.5z" />
+              </svg>
+            </div>
+            <h2 className="text-xl font-semibold text-gray-900 dark:text-white mb-2">
+              Authentication Required
+            </h2>
+            <p className="text-gray-600 dark:text-gray-400 mb-4">
+              {authError}
+            </p>
+            <Button onClick={() => router.push('/auth/signin?redirectTo=/dashboard/photos/enhance')}>
+              Sign In
+            </Button>
+          </div>
+        </div>
+      </div>
+    )
   }
 
   return (

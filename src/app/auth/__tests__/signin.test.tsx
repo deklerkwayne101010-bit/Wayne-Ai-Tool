@@ -120,7 +120,7 @@ describe('SignInPage', () => {
 
       // Mock search params with redirectTo
       const mockSearchParamsWithRedirect = new URLSearchParams('redirectTo=/custom-path')
-      jest.mocked(jest.requireMock('next/navigation').useSearchParams).mockReturnValue(mockSearchParamsWithRedirect)
+      jest.requireMock('next/navigation').useSearchParams.mockReturnValue(mockSearchParamsWithRedirect)
 
       render(<SignInPage />)
 

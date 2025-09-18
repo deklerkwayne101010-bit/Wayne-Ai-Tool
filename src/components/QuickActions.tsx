@@ -32,7 +32,7 @@ const quickActions: QuickAction[] = [
     href: '/photos/enhance',
     color: 'text-green-600 dark:text-green-400',
     bgColor: 'bg-gradient-to-br from-green-50 to-emerald-50 dark:from-green-900/20 dark:to-emerald-900/20',
-    credits: 5,
+    credits: 20,
   },
   {
     id: 'manage-crm',

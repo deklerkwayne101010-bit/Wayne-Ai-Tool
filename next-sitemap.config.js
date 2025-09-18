@@ -5,7 +5,7 @@ module.exports = {
   // Exclude certain paths from sitemap
   exclude: ['/api/*', '/auth/*', '/admin/*'],
   // Additional paths to include
-  additionalPaths: async (config) => {
+  additionalPaths: async () => {
     return []
   },
 }

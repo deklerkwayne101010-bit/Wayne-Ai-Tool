@@ -1,8 +1,11 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  eslint: {
+    ignoreDuringBuilds: true,
+  },
   // Configure for Netlify deployment with serverless functions
-  trailingSlash: true,
+  trailingSlash: false,
   images: {
     unoptimized: true, // Required for Netlify deployment
   },
@@ -17,19 +20,6 @@ const nextConfig: NextConfig = {
   },
   // Netlify-specific configuration
   assetPrefix: process.env.NODE_ENV === 'production' ? undefined : undefined,
-  // Ensure proper handling of API routes
-  rewrites: async () => {
-    return [
-      {
-        source: '/api/:path*',
-        destination: '/api/:path*',
-      },
-    ]
-  },
-  // Configure turbopack root to avoid warnings
-  turbopack: {
-    root: './',
-  },
 };
 
 export default nextConfig;

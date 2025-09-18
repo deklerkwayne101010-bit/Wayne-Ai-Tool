@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { Button } from '@/components/Button'
 import { Checkbox } from '@/components/Checkbox'
+import { Copy, Edit3, Check, X } from 'lucide-react'
 
 interface FormData {
   propertyType: string
@@ -53,9 +54,12 @@ const MARKETING_PREFERENCES = [
 ]
 
 export default function PropertyDescriptionPage() {
-  const [description, setDescription] = useState('')
-  const [isGenerating, setIsGenerating] = useState(false)
-  const [formData, setFormData] = useState<FormData>({
+   const [description, setDescription] = useState('')
+   const [editedDescription, setEditedDescription] = useState('')
+   const [isGenerating, setIsGenerating] = useState(false)
+   const [isEditing, setIsEditing] = useState(false)
+   const [copySuccess, setCopySuccess] = useState(false)
+   const [formData, setFormData] = useState<FormData>({
     propertyType: 'House',
     bedrooms: '',
     bathrooms: '',
@@ -88,6 +92,44 @@ export default function PropertyDescriptionPage() {
     }))
   }
 
+  const handleEditToggle = () => {
+    if (!isEditing) {
+      // Start editing - copy current description to edited version
+      setEditedDescription(description)
+    }
+    setIsEditing(!isEditing)
+  }
+
+  const handleSaveEdit = () => {
+    setDescription(editedDescription)
+    setIsEditing(false)
+  }
+
+  const handleCancelEdit = () => {
+    setEditedDescription(description)
+    setIsEditing(false)
+  }
+
+  const handleCopyToClipboard = async () => {
+    try {
+      const textToCopy = isEditing ? editedDescription : description
+      await navigator.clipboard.writeText(textToCopy)
+      setCopySuccess(true)
+      setTimeout(() => setCopySuccess(false), 2000)
+    } catch (err) {
+      console.error('Failed to copy text: ', err)
+      // Fallback for older browsers
+      const textArea = document.createElement('textarea')
+      textArea.value = isEditing ? editedDescription : description
+      document.body.appendChild(textArea)
+      textArea.select()
+      document.execCommand('copy')
+      document.body.removeChild(textArea)
+      setCopySuccess(true)
+      setTimeout(() => setCopySuccess(false), 2000)
+    }
+  }
+
   const handleGenerate = async () => {
     setIsGenerating(true)
     try {
@@ -106,6 +148,7 @@ export default function PropertyDescriptionPage() {
 
       const data = await response.json()
       setDescription(data.description)
+      setEditedDescription(data.description)
     } catch (error) {
       console.error('Error generating description:', error)
       alert(`Error: ${error instanceof Error ? error.message : 'Unknown error occurred'}`)
@@ -397,28 +440,84 @@ export default function PropertyDescriptionPage() {
 
         {/* Output Section */}
         <div className="space-y-6">
-          <div className="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6 sticky top-6">
-            <h2 className="text-xl font-semibold mb-4 text-gray-900 dark:text-white">
-              Generated Description
-            </h2>
-            {description ? (
-              <div className="prose dark:prose-invert max-w-none">
-                <p className="text-gray-700 dark:text-gray-300 leading-relaxed">
-                  {description}
-                </p>
-              </div>
-            ) : (
-              <div className="text-center py-12 text-gray-500 dark:text-gray-400">
-                <div className="w-16 h-16 mx-auto mb-4 bg-gray-100 dark:bg-gray-700 rounded-full flex items-center justify-center">
-                  <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                  </svg>
-                </div>
-                <p>Your AI-generated description will appear here</p>
-              </div>
-            )}
-          </div>
-        </div>
+           <div className="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6 sticky top-6">
+             <div className="flex items-center justify-between mb-4">
+               <h2 className="text-xl font-semibold text-gray-900 dark:text-white">
+                 Generated Description
+               </h2>
+               {description && (
+                 <div className="flex items-center gap-2">
+                   <button
+                     onClick={handleEditToggle}
+                     className="flex items-center gap-2 px-3 py-2 text-sm bg-blue-50 dark:bg-blue-900/20 text-blue-700 dark:text-blue-300 rounded-lg hover:bg-blue-100 dark:hover:bg-blue-900/30 transition-colors"
+                     title={isEditing ? "Cancel editing" : "Edit description"}
+                   >
+                     {isEditing ? <X className="w-4 h-4" /> : <Edit3 className="w-4 h-4" />}
+                     {isEditing ? "Cancel" : "Edit"}
+                   </button>
+                   <button
+                     onClick={handleCopyToClipboard}
+                     className={`flex items-center gap-2 px-3 py-2 text-sm rounded-lg transition-colors ${
+                       copySuccess
+                         ? 'bg-green-50 dark:bg-green-900/20 text-green-700 dark:text-green-300'
+                         : 'bg-gray-50 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-600'
+                     }`}
+                     title="Copy to clipboard"
+                   >
+                     <Copy className="w-4 h-4" />
+                     {copySuccess ? "Copied!" : "Copy"}
+                   </button>
+                 </div>
+               )}
+             </div>
+
+             {description ? (
+               <div className="space-y-4">
+                 {isEditing ? (
+                   <div className="space-y-4">
+                     <textarea
+                       value={editedDescription}
+                       onChange={(e) => setEditedDescription(e.target.value)}
+                       className="w-full h-64 p-4 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:bg-gray-700 dark:text-white resize-vertical"
+                       placeholder="Edit your property description..."
+                     />
+                     <div className="flex items-center gap-2">
+                       <button
+                         onClick={handleSaveEdit}
+                         className="flex items-center gap-2 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors"
+                       >
+                         <Check className="w-4 h-4" />
+                         Save Changes
+                       </button>
+                       <button
+                         onClick={handleCancelEdit}
+                         className="flex items-center gap-2 px-4 py-2 bg-gray-500 text-white rounded-lg hover:bg-gray-600 transition-colors"
+                       >
+                         <X className="w-4 h-4" />
+                         Cancel
+                       </button>
+                     </div>
+                   </div>
+                 ) : (
+                   <div className="prose dark:prose-invert max-w-none">
+                     <p className="text-gray-700 dark:text-gray-300 leading-relaxed whitespace-pre-wrap">
+                       {description}
+                     </p>
+                   </div>
+                 )}
+               </div>
+             ) : (
+               <div className="text-center py-12 text-gray-500 dark:text-gray-400">
+                 <div className="w-16 h-16 mx-auto mb-4 bg-gray-100 dark:bg-gray-700 rounded-full flex items-center justify-center">
+                   <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                   </svg>
+                 </div>
+                 <p>Your AI-generated description will appear here</p>
+               </div>
+             )}
+           </div>
+         </div>
       </div>
     </div>
   )

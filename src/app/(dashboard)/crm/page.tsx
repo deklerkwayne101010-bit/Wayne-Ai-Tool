@@ -1,201 +1,381 @@
-'use client'
+"use client";
 
-import { useState } from 'react'
-import { Button } from '@/components/Button'
+import { useState, useEffect } from "react";
+import { useRouter } from "next/navigation";
+import { DealPipeline } from "@/components/crm/deal-pipeline";
+import {
+  Users,
+  TrendingUp,
+  DollarSign,
+  Target,
+  Plus,
+  Search,
+  Edit,
+  Trash2,
+  Phone,
+  Mail,
+  MessageSquare
+} from "lucide-react";
 
 interface Contact {
-  id: string
-  name: string
-  email: string
-  phone: string
-  status: 'new' | 'contacted' | 'qualified' | 'proposal' | 'closed'
-  lastActivity: Date
+  id: string;
+  name: string;
+  phone: string;
+  email?: string;
+  leadStatus: string;
+  lastContacted?: string;
+  deals?: Deal[];
+}
+
+interface Deal {
+  id: string;
+  title?: string;
+  value?: number;
+  stage: string;
+  expectedCloseDate?: string;
+}
+
+interface Stats {
+  totalContacts: number;
+  totalDeals: number;
+  totalValue: number;
+  conversionRate: number;
 }
 
 export default function CRMPage() {
-  const [contacts] = useState<Contact[]>([
-    {
-      id: '1',
-      name: 'John Smith',
-      email: 'john@example.com',
-      phone: '+1 (555) 123-4567',
-      status: 'qualified',
-      lastActivity: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000),
-    },
-    {
-      id: '2',
-      name: 'Sarah Johnson',
-      email: 'sarah@example.com',
-      phone: '+1 (555) 987-6543',
-      status: 'contacted',
-      lastActivity: new Date(Date.now() - 5 * 24 * 60 * 60 * 1000),
-    },
-    {
-      id: '3',
-      name: 'Mike Wilson',
-      email: 'mike@example.com',
-      phone: '+1 (555) 456-7890',
-      status: 'new',
-      lastActivity: new Date(Date.now() - 1 * 24 * 60 * 60 * 1000),
-    },
-  ])
+  const router = useRouter();
+  const [contacts, setContacts] = useState<Contact[]>([]);
+  const [stats, setStats] = useState<Stats>({
+    totalContacts: 0,
+    totalDeals: 0,
+    totalValue: 0,
+    conversionRate: 0
+  });
+  const [loading, setLoading] = useState(true);
+  const [searchTerm, setSearchTerm] = useState('');
+  const [selectedStatus, setSelectedStatus] = useState('all');
 
-  const getStatusColor = (status: Contact['status']) => {
-    switch (status) {
-      case 'new': return 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300'
-      case 'contacted': return 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-300'
-      case 'qualified': return 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300'
-      case 'proposal': return 'bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-purple-300'
-      case 'closed': return 'bg-gray-100 text-gray-800 dark:bg-gray-900/30 dark:text-gray-300'
-      default: return 'bg-gray-100 text-gray-800 dark:bg-gray-900/30 dark:text-gray-300'
+  useEffect(() => {
+    loadCRMData();
+  }, []);
+
+  const loadCRMData = async () => {
+    try {
+      setLoading(true);
+
+      // Fetch contacts
+      const contactsResponse = await fetch('/api/crm/contacts');
+      const contactsData = contactsResponse.ok ? await contactsResponse.json() : [];
+
+      // Fetch deals
+      const dealsResponse = await fetch('/api/deals');
+      const dealsData = dealsResponse.ok ? await dealsResponse.json() : [];
+
+      // Calculate stats
+      const totalValue = dealsData.reduce((sum: number, deal: Deal) => sum + (deal.value || 0), 0);
+      const closedDeals = dealsData.filter((deal: Deal) => deal.stage === 'closed_won').length;
+      const conversionRate = dealsData.length > 0 ? (closedDeals / dealsData.length) * 100 : 0;
+
+      setContacts(contactsData);
+      setStats({
+        totalContacts: contactsData.length,
+        totalDeals: dealsData.length,
+        totalValue,
+        conversionRate: Math.round(conversionRate)
+      });
+    } catch (error) {
+      console.error('Failed to load CRM data:', error);
+    } finally {
+      setLoading(false);
     }
+  };
+
+  const getStageColor = (stage: string) => {
+    switch (stage) {
+      case 'new': return 'bg-blue-100 text-blue-800';
+      case 'contacted': return 'bg-yellow-100 text-yellow-800';
+      case 'qualified': return 'bg-green-100 text-green-800';
+      case 'proposal': return 'bg-purple-100 text-purple-800';
+      case 'closed_won': return 'bg-green-100 text-green-800';
+      case 'closed_lost': return 'bg-red-100 text-red-800';
+      default: return 'bg-gray-100 text-gray-800';
+    }
+  };
+
+  const filteredContacts = contacts.filter(contact => {
+    const matchesSearch = contact.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                          contact.phone.includes(searchTerm) ||
+                          (contact.email && contact.email.toLowerCase().includes(searchTerm.toLowerCase()));
+    const matchesStatus = selectedStatus === 'all' || contact.leadStatus === selectedStatus;
+    return matchesSearch && matchesStatus;
+  });
+
+  const handleDeleteContact = async (contactId: string) => {
+    if (!confirm('Are you sure you want to delete this contact?')) {
+      return;
+    }
+
+    try {
+      const token = localStorage.getItem('supabase.auth.token');
+
+      const response = await fetch(`/api/crm/contacts/${contactId}`, {
+        method: 'DELETE',
+        headers: {
+          'Authorization': `Bearer ${token}`
+        }
+      });
+
+      if (response.ok) {
+        setContacts(contacts.filter(contact => contact.id !== contactId));
+        // Update stats
+        setStats(prev => ({
+          ...prev,
+          totalContacts: prev.totalContacts - 1
+        }));
+      } else {
+        alert('Failed to delete contact');
+      }
+    } catch (error) {
+      console.error('Failed to delete contact:', error);
+      alert('Failed to delete contact');
+    }
+  };
+
+  if (loading) {
+    return (
+      <div className="max-w-7xl mx-auto">
+        <div className="flex items-center justify-center py-12">
+          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
+        </div>
+      </div>
+    );
   }
 
   return (
     <div className="max-w-7xl mx-auto">
-      <div className="mb-8">
-        <div className="flex justify-between items-center">
+      <div className="space-y-6">
+        {/* Header */}
+        <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-2">
-              CRM Dashboard
-            </h1>
-            <p className="text-gray-600 dark:text-gray-400">
-              Manage your real estate leads and customer relationships
+            <h1 className="text-3xl font-bold text-gray-900 dark:text-white">CRM Dashboard</h1>
+            <p className="text-gray-600 dark:text-gray-400 mt-1">
+              Manage contacts and track deal pipeline for real estate success
             </p>
           </div>
-          <Button className="bg-blue-600 hover:bg-blue-700">
-            Add New Contact
-          </Button>
+          <div className="flex gap-3">
+            <button
+              onClick={() => router.push('/crm/contacts')}
+              className="bg-gray-600 hover:bg-gray-700 text-white px-4 py-2 rounded-lg flex items-center gap-2"
+            >
+              <Users className="w-4 h-4" />
+              View All Contacts
+            </button>
+            <button
+              onClick={() => router.push('/crm/contacts/add')}
+              className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg flex items-center gap-2"
+            >
+              <Plus className="w-4 h-4" />
+              Add Contact
+            </button>
+          </div>
         </div>
-      </div>
 
-      {/* Stats Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
-        <div className="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6">
-          <div className="flex items-center">
-            <div className="w-12 h-12 bg-blue-100 dark:bg-blue-900/30 rounded-lg flex items-center justify-center">
-              <svg className="w-6 h-6 text-blue-600 dark:text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
-              </svg>
+        {/* Stats Cards */}
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
+          <div className="bg-white dark:bg-gray-800 p-6 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700">
+            <div className="flex items-center gap-3">
+              <Users className="w-8 h-8 text-blue-600" />
+              <div>
+                <p className="text-2xl font-bold text-gray-900 dark:text-white">{stats.totalContacts}</p>
+                <p className="text-sm text-gray-600 dark:text-gray-400">Total Contacts</p>
+              </div>
             </div>
-            <div className="ml-4">
-              <p className="text-sm font-medium text-gray-600 dark:text-gray-400">Total Contacts</p>
-              <p className="text-2xl font-bold text-gray-900 dark:text-white">127</p>
+          </div>
+
+          <div className="bg-white dark:bg-gray-800 p-6 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700">
+            <div className="flex items-center gap-3">
+              <Target className="w-8 h-8 text-green-600" />
+              <div>
+                <p className="text-2xl font-bold text-gray-900 dark:text-white">{stats.totalDeals}</p>
+                <p className="text-sm text-gray-600 dark:text-gray-400">Active Deals</p>
+              </div>
+            </div>
+          </div>
+
+          <div className="bg-white dark:bg-gray-800 p-6 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700">
+            <div className="flex items-center gap-3">
+              <DollarSign className="w-8 h-8 text-purple-600" />
+              <div>
+                <p className="text-2xl font-bold text-gray-900 dark:text-white">R{stats.totalValue.toLocaleString()}</p>
+                <p className="text-sm text-gray-600 dark:text-gray-400">Pipeline Value</p>
+              </div>
+            </div>
+          </div>
+
+          <div className="bg-white dark:bg-gray-800 p-6 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700">
+            <div className="flex items-center gap-3">
+              <TrendingUp className="w-8 h-8 text-orange-600" />
+              <div>
+                <p className="text-2xl font-bold text-gray-900 dark:text-white">{stats.conversionRate}%</p>
+                <p className="text-sm text-gray-600 dark:text-gray-400">Conversion Rate</p>
+              </div>
             </div>
           </div>
         </div>
 
-        <div className="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6">
-          <div className="flex items-center">
-            <div className="w-12 h-12 bg-green-100 dark:bg-green-900/30 rounded-lg flex items-center justify-center">
-              <svg className="w-6 h-6 text-green-600 dark:text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-              </svg>
+        {/* Deal Pipeline */}
+        <DealPipeline
+          onDealClick={(deal) => {
+            // Handle deal click - could navigate to deal details
+            console.log('Deal clicked:', deal);
+          }}
+          onAddDeal={() => {
+            // Handle add deal - could navigate to add deal page
+            console.log('Add deal clicked');
+          }}
+        />
+
+        {/* Search and Filters */}
+        <div className="bg-white dark:bg-gray-800 p-4 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700">
+          <div className="flex gap-4">
+            <div className="flex-1 relative">
+              <Search className="absolute left-3 top-3 w-4 h-4 text-gray-400" />
+              <input
+                type="text"
+                placeholder="Search contacts..."
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                className="w-full pl-10 pr-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+              />
             </div>
-            <div className="ml-4">
-              <p className="text-sm font-medium text-gray-600 dark:text-gray-400">Qualified Leads</p>
-              <p className="text-2xl font-bold text-gray-900 dark:text-white">23</p>
-            </div>
+
+            <select
+              value={selectedStatus}
+              onChange={(e) => setSelectedStatus(e.target.value)}
+              className="px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+            >
+              <option value="all">All Status</option>
+              <option value="new">New</option>
+              <option value="contacted">Contacted</option>
+              <option value="qualified">Qualified</option>
+              <option value="proposal">Proposal</option>
+              <option value="closed_won">Closed Won</option>
+              <option value="closed_lost">Closed Lost</option>
+            </select>
           </div>
         </div>
 
-        <div className="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6">
-          <div className="flex items-center">
-            <div className="w-12 h-12 bg-yellow-100 dark:bg-yellow-900/30 rounded-lg flex items-center justify-center">
-              <svg className="w-6 h-6 text-yellow-600 dark:text-yellow-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-              </svg>
-            </div>
-            <div className="ml-4">
-              <p className="text-sm font-medium text-gray-600 dark:text-gray-400">Pending Follow-ups</p>
-              <p className="text-2xl font-bold text-gray-900 dark:text-white">8</p>
-            </div>
-          </div>
-        </div>
-
-        <div className="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6">
-          <div className="flex items-center">
-            <div className="w-12 h-12 bg-purple-100 dark:bg-purple-900/30 rounded-lg flex items-center justify-center">
-              <svg className="w-6 h-6 text-purple-600 dark:text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1" />
-              </svg>
-            </div>
-            <div className="ml-4">
-              <p className="text-sm font-medium text-gray-600 dark:text-gray-400">Revenue This Month</p>
-              <p className="text-2xl font-bold text-gray-900 dark:text-white">$45,230</p>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* Contacts Table */}
-      <div className="bg-white dark:bg-gray-800 rounded-xl shadow-lg overflow-hidden">
-        <div className="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
-          <h2 className="text-xl font-semibold text-gray-900 dark:text-white">Recent Contacts</h2>
-        </div>
-        <div className="overflow-x-auto">
-          <table className="w-full">
-            <thead className="bg-gray-50 dark:bg-gray-700">
-              <tr>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
-                  Contact
-                </th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
-                  Status
-                </th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
-                  Phone
-                </th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
-                  Last Activity
-                </th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
-                  Actions
-                </th>
-              </tr>
-            </thead>
-            <tbody className="bg-white dark:bg-gray-800 divide-y divide-gray-200 dark:divide-gray-700">
-              {contacts.map((contact) => (
-                <tr key={contact.id} className="hover:bg-gray-50 dark:hover:bg-gray-700">
-                  <td className="px-6 py-4 whitespace-nowrap">
-                    <div className="flex items-center">
-                      <div className="w-10 h-10 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-full flex items-center justify-center">
-                        <span className="text-white font-semibold text-sm">
-                          {contact.name.split(' ').map(n => n[0]).join('')}
-                        </span>
-                      </div>
-                      <div className="ml-4">
-                        <div className="text-sm font-medium text-gray-900 dark:text-white">
-                          {contact.name}
-                        </div>
-                        <div className="text-sm text-gray-500 dark:text-gray-400">
-                          {contact.email}
-                        </div>
-                      </div>
-                    </div>
-                  </td>
-                  <td className="px-6 py-4 whitespace-nowrap">
-                    <span className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${getStatusColor(contact.status)}`}>
-                      {contact.status.charAt(0).toUpperCase() + contact.status.slice(1)}
-                    </span>
-                  </td>
-                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900 dark:text-white">
-                    {contact.phone}
-                  </td>
-                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
-                    {contact.lastActivity.toLocaleDateString()}
-                  </td>
-                  <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">
-                    <button className="text-blue-600 dark:text-blue-400 hover:text-blue-900 dark:hover:text-blue-300">
-                      View Details
-                    </button>
-                  </td>
+        {/* Contacts List */}
+        <div className="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 overflow-hidden">
+          <div className="overflow-x-auto">
+            <table className="w-full">
+              <thead className="bg-gray-50 dark:bg-gray-700">
+                <tr>
+                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+                    Contact
+                  </th>
+                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+                    Status
+                  </th>
+                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+                    Deals
+                  </th>
+                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+                    Last Contacted
+                  </th>
+                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+                    Actions
+                  </th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody className="bg-white dark:bg-gray-800 divide-y divide-gray-200 dark:divide-gray-700">
+                {filteredContacts.map((contact) => (
+                  <tr key={contact.id} className="hover:bg-gray-50 dark:hover:bg-gray-700">
+                    <td className="px-6 py-4 whitespace-nowrap">
+                      <div className="flex items-center gap-3">
+                        <div className="w-10 h-10 bg-gradient-to-br from-blue-500 to-purple-600 rounded-full flex items-center justify-center text-white font-semibold">
+                          {contact.name.charAt(0).toUpperCase()}
+                        </div>
+                        <div>
+                          <div className="text-sm font-medium text-gray-900 dark:text-white">
+                            {contact.name}
+                          </div>
+                          <div className="text-sm text-gray-500 dark:text-gray-400 flex items-center gap-1">
+                            <Phone className="w-3 h-3" />
+                            {contact.phone}
+                          </div>
+                          {contact.email && (
+                            <div className="text-sm text-gray-500 dark:text-gray-400 flex items-center gap-1">
+                              <Mail className="w-3 h-3" />
+                              {contact.email}
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    </td>
+                    <td className="px-6 py-4 whitespace-nowrap">
+                      <span className={`inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium ${getStageColor(contact.leadStatus)}`}>
+                        {contact.leadStatus}
+                      </span>
+                    </td>
+                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
+                      {contact.deals?.length || 0} deals
+                    </td>
+                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
+                      {contact.lastContacted
+                        ? new Date(contact.lastContacted).toLocaleDateString()
+                        : 'Never'
+                      }
+                    </td>
+                    <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                      <div className="flex items-center gap-2">
+                        <button
+                          onClick={() => router.push(`/crm/contacts/${contact.id}/edit`)}
+                          className="text-blue-600 hover:text-blue-900 dark:text-blue-400 dark:hover:text-blue-300"
+                          title="Edit contact"
+                        >
+                          <Edit className="w-4 h-4" />
+                        </button>
+                        <button
+                          className="text-green-600 hover:text-green-900 dark:text-green-400 dark:hover:text-green-300"
+                          title="Send message"
+                        >
+                          <MessageSquare className="w-4 h-4" />
+                        </button>
+                        <button
+                          onClick={() => handleDeleteContact(contact.id)}
+                          className="text-red-600 hover:text-red-900 dark:text-red-400 dark:hover:text-red-300"
+                          title="Delete contact"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+
+          {filteredContacts.length === 0 && (
+            <div className="text-center py-12">
+              <Users className="w-12 h-12 text-gray-400 mx-auto mb-4" />
+              <h3 className="text-lg font-medium text-gray-900 dark:text-white mb-2">
+                No contacts found
+              </h3>
+              <p className="text-gray-500 dark:text-gray-400 mb-4">
+                {searchTerm ? 'Try adjusting your search terms.' : 'Start by adding your first contact.'}
+              </p>
+              <button
+                onClick={() => router.push('/crm/contacts/add')}
+                className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg"
+              >
+                Add Contact
+              </button>
+            </div>
+          )}
         </div>
       </div>
     </div>
-  )
+  );
 }

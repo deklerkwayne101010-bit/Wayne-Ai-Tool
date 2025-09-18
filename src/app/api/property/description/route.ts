@@ -85,10 +85,21 @@ export async function POST(request: NextRequest) {
     // All fields are now optional - no validation required
 
     // Check if OpenAI API key is configured
-    if (!process.env.OPENAI_API_KEY || process.env.OPENAI_API_KEY === 'sk-placeholder-key-1234567890') {
-      return NextResponse.json({
-        error: 'OpenAI API key not configured. Please set OPENAI_API_KEY environment variable.'
-      }, { status: 500 })
+    if (!process.env.OPENAI_API_KEY || process.env.OPENAI_API_KEY === 'sk-placeholder-key-1234567890' || process.env.OPENAI_API_KEY === 'your_openai_api_key_here' || process.env.OPENAI_API_KEY.startsWith('your_')) {
+      // In development, return a mock response
+      if (process.env.NODE_ENV === 'development') {
+        const mockDescription = `Welcome to this beautiful property! This stunning ${propertyType || 'home'} offers modern living with excellent amenities. Located in the heart of ${location || 'a desirable neighborhood'}, this property provides the perfect blend of comfort and convenience. With ${bedrooms || 'spacious'} bedrooms and ${bathrooms || 'well-appointed'} bathrooms, there's plenty of room for the whole family to enjoy. The property features ${propertyFeatures?.join(', ') || 'quality finishes'} and is situated in an area with ${neighborhoodAmenities?.join(', ') || 'excellent amenities'}. This is a fantastic opportunity to own a piece of your dream home.`
+
+        return NextResponse.json({
+          description: mockDescription,
+          creditsUsed: CREDITS_COST,
+          remainingCredits: userData.credit_balance - CREDITS_COST
+        })
+      } else {
+        return NextResponse.json({
+          error: 'OpenAI API key not configured. Please set OPENAI_API_KEY environment variable.'
+        }, { status: 400 })
+      }
     }
 
     const openai = new OpenAI({

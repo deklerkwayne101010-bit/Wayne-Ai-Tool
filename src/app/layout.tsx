@@ -29,7 +29,7 @@ export default function RootLayout({
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
       >
-        <Script src="https://js.yoco.com/sdk/v2/blackbird-web-sdk.js" strategy="beforeInteractive" />
+        {/* <Script src="https://js.yoco.com/sdk/v2/blackbird-web-sdk.js" strategy="beforeInteractive" /> */}
         <AuthProvider>
           {children}
         </AuthProvider>

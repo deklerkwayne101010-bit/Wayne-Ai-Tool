@@ -5,6 +5,7 @@ import Image from 'next/image'
 import { useRouter } from 'next/navigation'
 import { Button } from '@/components/Button'
 import { useAuth } from '@/components/providers/AuthProvider'
+import { isDemoMode } from '@/lib/demo-mode'
 
 export default function PhotoEnhancementPage() {
   const [selectedFiles, setSelectedFiles] = useState<File[]>([])
@@ -16,7 +17,7 @@ export default function PhotoEnhancementPage() {
 
   // Check authentication on component mount
   useEffect(() => {
-    if (!loading && !user) {
+    if (!loading && !user && !isDemoMode()) {
       setAuthError('You must be logged in to enhance photos. Redirecting to login...')
       setTimeout(() => {
         router.push('/auth/signin?redirectTo=/dashboard/photos/enhance')
@@ -32,8 +33,8 @@ export default function PhotoEnhancementPage() {
   const handleEnhance = async () => {
     if (selectedFiles.length === 0) return
 
-    // Check authentication before proceeding
-    if (!user || !session) {
+    // Check authentication before proceeding (skip in demo mode)
+    if (!isDemoMode() && (!user || !session)) {
       setAuthError('You must be logged in to enhance photos. Please sign in and try again.')
       router.push('/auth/signin?redirectTo=/dashboard/photos/enhance')
       return
@@ -50,12 +51,15 @@ export default function PhotoEnhancementPage() {
         formData.append('enhancementType', 'enhance') // Default to enhance, could be made configurable
         formData.append('options', JSON.stringify({}))
 
+        const headers: Record<string, string> = {}
+        if (!isDemoMode() && session) {
+          headers['Authorization'] = `Bearer ${session.access_token}`
+        }
+
         const response = await fetch('/api/photos/enhance', {
           method: 'POST',
           body: formData,
-          headers: {
-            'Authorization': `Bearer ${session.access_token}`,
-          },
+          headers,
         })
 
         if (!response.ok) {

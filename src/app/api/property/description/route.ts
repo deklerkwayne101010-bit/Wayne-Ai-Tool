@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import OpenAI from 'openai'
 import { supabase, supabaseAdmin } from '@/lib/supabase'
 import { SupabaseUser, DatabaseUser } from '@/types'
+import { isDemoMode, DEMO_USER, DEMO_USER_DATA } from '@/lib/demo-mode'
 
 const CREDITS_COST = 10 // Cost in credits for generating a description
 
@@ -10,15 +11,10 @@ export async function POST(request: NextRequest) {
     let user: SupabaseUser | null = null
     let userData: DatabaseUser | null = null
 
-    // Development bypass - create mock user
-    if (process.env.NODE_ENV === 'development') {
-      user = {
-        id: 'dev-user-id',
-        email: 'test@example.com'
-      }
-      userData = {
-        credit_balance: 100
-      }
+    // Demo mode bypass - use mock user
+    if (isDemoMode()) {
+      user = DEMO_USER
+      userData = DEMO_USER_DATA
     } else {
       // Get user from auth
       const authHeader = request.headers.get('authorization')
@@ -27,10 +23,7 @@ export async function POST(request: NextRequest) {
       }
 
       const token = authHeader.replace('Bearer ', '')
-      const isDev = (process.env.NODE_ENV as string) === 'development'
-      const { data: { user: authUser }, error: authError } = isDev
-        ? { data: { user: user }, error: null }
-        : await supabase.auth.getUser(token)
+      const { data: { user: authUser }, error: authError } = await supabase.auth.getUser(token)
 
       if (authError || !authUser) {
         return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
@@ -194,8 +187,8 @@ Make this description irresistible to the target audience and optimized for sear
       return NextResponse.json({ error: 'Failed to generate description' }, { status: 500 })
     }
 
-    // Skip credit operations in development mode
-    if (process.env.NODE_ENV !== 'development') {
+    // Skip credit operations in demo mode
+    if (!isDemoMode()) {
       // Deduct credits from user balance
       const { error: updateError } = await supabaseAdmin
         .from('users')

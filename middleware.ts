@@ -1,12 +1,13 @@
 import { createMiddlewareClient } from '@supabase/auth-helpers-nextjs'
 import { NextResponse } from 'next/server'
 import type { NextRequest } from 'next/server'
+import { isDemoMode } from './src/lib/demo-mode'
 
 export async function middleware(req: NextRequest) {
   const res = NextResponse.next()
 
-  // Development bypass - skip auth checks
-  if (process.env.NODE_ENV === 'development') {
+  // Demo mode bypass - skip auth checks
+  if (isDemoMode()) {
     return res
   }
 

@@ -6,6 +6,7 @@ import { useEffect, useState } from 'react'
 import { Sidebar } from '@/components/Sidebar'
 import { Button } from '@/components/Button'
 import { Bell, Search, User } from 'lucide-react'
+import { isDemoMode } from '@/lib/demo-mode'
 
 export default function DashboardLayout({
   children,
@@ -17,7 +18,7 @@ export default function DashboardLayout({
   const [sidebarOpen, setSidebarOpen] = useState(false)
 
   useEffect(() => {
-    if (!loading && !user) {
+    if (!loading && !user && !isDemoMode()) {
       router.push('/auth/signin')
     }
   }, [user, loading, router])

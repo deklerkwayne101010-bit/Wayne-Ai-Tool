@@ -1,4 +1,8 @@
+import { isDemoMode } from '@/lib/demo-mode'
+
 export default function Home() {
+  const demoMode = isDemoMode()
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 dark:from-gray-900 dark:to-gray-800">
       {/* Header */}
@@ -63,26 +67,50 @@ export default function Home() {
         {/* CTA Section */}
         <div className="text-center mt-16">
           <div className="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-8 max-w-2xl mx-auto">
-            <h2 className="text-3xl font-bold text-gray-900 dark:text-white mb-4">
-              Ready to Enhance Your Real Estate Business?
-            </h2>
-            <p className="text-gray-600 dark:text-gray-300 mb-6">
-              Join thousands of real estate professionals who are already using AI to streamline their workflow and increase sales.
-            </p>
-            <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              <a
-                href="/auth/signup"
-                className="bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 px-8 rounded-lg transition-colors inline-block"
-              >
-                Get Started Today
-              </a>
-              <a
-                href="/auth/signin"
-                className="bg-white hover:bg-gray-50 text-blue-600 border border-blue-600 font-semibold py-3 px-8 rounded-lg transition-colors inline-block"
-              >
-                Sign In
-              </a>
-            </div>
+            {demoMode ? (
+              <>
+                <h2 className="text-3xl font-bold text-gray-900 dark:text-white mb-4">
+                  Try Wayne's AI Enhancer - Demo Mode
+                </h2>
+                <p className="text-gray-600 dark:text-gray-300 mb-6">
+                  Experience all the AI-powered tools for real estate professionals. No sign-up required - full access to all features!
+                </p>
+                <div className="flex flex-col sm:flex-row gap-4 justify-center">
+                  <a
+                    href="/dashboard"
+                    className="bg-green-600 hover:bg-green-700 text-white font-semibold py-3 px-8 rounded-lg transition-colors inline-block"
+                  >
+                    Start Demo
+                  </a>
+                  <span className="text-sm text-gray-500 dark:text-gray-400 self-center">
+                    Unlimited credits • Full feature access
+                  </span>
+                </div>
+              </>
+            ) : (
+              <>
+                <h2 className="text-3xl font-bold text-gray-900 dark:text-white mb-4">
+                  Ready to Enhance Your Real Estate Business?
+                </h2>
+                <p className="text-gray-600 dark:text-gray-300 mb-6">
+                  Join thousands of real estate professionals who are already using AI to streamline their workflow and increase sales.
+                </p>
+                <div className="flex flex-col sm:flex-row gap-4 justify-center">
+                  <a
+                    href="/auth/signup"
+                    className="bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 px-8 rounded-lg transition-colors inline-block"
+                  >
+                    Get Started Today
+                  </a>
+                  <a
+                    href="/auth/signin"
+                    className="bg-white hover:bg-gray-50 text-blue-600 border border-blue-600 font-semibold py-3 px-8 rounded-lg transition-colors inline-block"
+                  >
+                    Sign In
+                  </a>
+                </div>
+              </>
+            )}
           </div>
         </div>
       </main>

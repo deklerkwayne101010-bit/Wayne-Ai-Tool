@@ -4,6 +4,7 @@ import { createContext, useContext, useEffect, useState } from 'react'
 import { User, Session, AuthError } from '@supabase/supabase-js'
 import { supabase } from '@/lib/supabase'
 import { useRouter } from 'next/navigation'
+import { isDemoMode, DEMO_USER, DEMO_SESSION } from '@/lib/demo-mode'
 
 interface AuthContextType {
   user: User | null
@@ -26,32 +27,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const router = useRouter()
 
   useEffect(() => {
-    // Development bypass - create mock authenticated user
-    if (process.env.NODE_ENV === 'development') {
-      const mockUser = {
-        id: 'dev-user-id',
-        email: 'test@example.com',
-        user_metadata: {
-          name: 'Test User'
-        },
-        app_metadata: {},
-        aud: 'authenticated',
-        created_at: new Date().toISOString(),
-        updated_at: new Date().toISOString(),
-        role: 'authenticated'
-      }
-
-      const mockSession = {
-        access_token: 'mock-access-token',
-        refresh_token: 'mock-refresh-token',
-        expires_in: 3600,
-        expires_at: Date.now() / 1000 + 3600,
-        token_type: 'bearer',
-        user: mockUser
-      }
-
-      setSession(mockSession)
-      setUser(mockUser)
+    // Demo mode bypass - create mock authenticated user
+    if (isDemoMode()) {
+      setSession(DEMO_SESSION)
+      setUser(DEMO_USER)
       setLoading(false)
       return
     }
@@ -90,8 +69,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, [router])
 
   const signUp = async (email: string, password: string) => {
-    // Development bypass - return mock success
-    if (process.env.NODE_ENV === 'development') {
+    // Demo mode bypass - return mock success
+    if (isDemoMode()) {
       return { error: null }
     }
 
@@ -106,8 +85,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }
 
   const signIn = async (email: string, password: string) => {
-    // Development bypass - return mock success
-    if (process.env.NODE_ENV === 'development') {
+    // Demo mode bypass - return mock success
+    if (isDemoMode()) {
       return { error: null }
     }
 
@@ -119,8 +98,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }
 
   const signInWithOAuth = async (provider: 'google' | 'github') => {
-    // Development bypass - return mock success
-    if (process.env.NODE_ENV === 'development') {
+    // Demo mode bypass - return mock success
+    if (isDemoMode()) {
       return { error: null }
     }
 
@@ -134,8 +113,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }
 
   const signOut = async () => {
-    // Development bypass - do nothing
-    if (process.env.NODE_ENV === 'development') {
+    // Demo mode bypass - do nothing
+    if (isDemoMode()) {
       return
     }
 
@@ -143,8 +122,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }
 
   const resetPassword = async (email: string) => {
-    // Development bypass - return mock success
-    if (process.env.NODE_ENV === 'development') {
+    // Demo mode bypass - return mock success
+    if (isDemoMode()) {
       return { error: null }
     }
 
@@ -155,8 +134,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }
 
   const updatePassword = async (password: string) => {
-    // Development bypass - return mock success
-    if (process.env.NODE_ENV === 'development') {
+    // Demo mode bypass - return mock success
+    if (isDemoMode()) {
       return { error: null }
     }
 

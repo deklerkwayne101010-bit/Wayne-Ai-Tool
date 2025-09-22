@@ -35,13 +35,13 @@ export function Button({
 
   const variantClasses = {
     primary: cn(
-      'bg-blue-500 text-white hover:bg-blue-600',
-      'focus-visible:ring-blue-500 shadow-sm hover:shadow-md',
+      'bg-primary text-primary-foreground hover:bg-primary/90',
+      'focus-visible:ring-primary shadow-sm hover:shadow-md',
       'border border-primary/20'
     ),
     secondary: cn(
-      'bg-gray-100 text-gray-900 hover:bg-gray-200',
-      'focus-visible:ring-gray-500 shadow-sm hover:shadow-md'
+      'bg-secondary text-secondary-foreground hover:bg-secondary/80',
+      'focus-visible:ring-secondary shadow-sm hover:shadow-md'
     ),
     outline: cn(
       'border border-border bg-background text-foreground',
@@ -57,8 +57,8 @@ export function Button({
       'focus-visible:ring-destructive shadow-sm hover:shadow-md'
     ),
     success: cn(
-      'bg-success text-success-foreground hover:bg-success/90',
-      'focus-visible:ring-success shadow-sm hover:shadow-md'
+      'bg-green-600 text-white hover:bg-green-700',
+      'focus-visible:ring-green-600 shadow-sm hover:shadow-md'
     ),
   }
 

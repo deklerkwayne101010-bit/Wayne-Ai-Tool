@@ -23,6 +23,7 @@ export function CanvasArea({
   const [dragOffset, setDragOffset] = useState({ x: 0, y: 0 });
   const [isResizing, setIsResizing] = useState(false);
   const [resizeHandle, setResizeHandle] = useState<string>('');
+  const [isRotating, setIsRotating] = useState(false);
   const [lastMousePos, setLastMousePos] = useState({ x: 0, y: 0 });
   const [showGrid, setShowGrid] = useState(true);
   const [snapToGrid, setSnapToGrid] = useState(true);
@@ -151,6 +152,26 @@ export function CanvasArea({
     }
   }, [layers, selectedObject, showGrid, gridSize]);
 
+  // Keyboard shortcuts for layer reordering
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (!selectedObject) return;
+
+      if (e.ctrlKey || e.metaKey) {
+        if (e.key === 'ArrowUp') {
+          e.preventDefault();
+          handleBringToFront();
+        } else if (e.key === 'ArrowDown') {
+          e.preventDefault();
+          handleSendToBack();
+        }
+      }
+    };
+
+    document.addEventListener('keydown', handleKeyDown);
+    return () => document.removeEventListener('keydown', handleKeyDown);
+  }, [selectedObject, layers]);
+
   const drawLayer = (ctx: CanvasRenderingContext2D, layer: Layer, isSelected: boolean = false) => {
     ctx.save();
 
@@ -263,7 +284,7 @@ export function CanvasArea({
 
       // Rotation handle
       ctx.beginPath();
-      ctx.arc(width / 2, -20, 6, 0, 2 * Math.PI);
+      ctx.arc(width / 2, -20, 12, 0, 2 * Math.PI);
       ctx.fillStyle = '#ffffff';
       ctx.fill();
       ctx.strokeStyle = '#3b82f6';
@@ -735,8 +756,9 @@ export function CanvasArea({
       const centerX = (selectedObject.x || 0) + (selectedObject.width || 100) / 2;
       const centerY = (selectedObject.y || 0) - 20;
 
-      if (Math.abs(mousePos.x - centerX) < 10 && Math.abs(mousePos.y - centerY) < 10) {
-        setIsDragging(true); // We'll handle rotation in mouse move
+      if (Math.abs(mousePos.x - centerX) < 20 && Math.abs(mousePos.y - centerY) < 20) {
+        setIsRotating(true);
+        setLastMousePos(mousePos);
         return;
       }
     }
@@ -778,7 +800,31 @@ export function CanvasArea({
   const handleMouseMove = (e: React.MouseEvent<HTMLCanvasElement>) => {
     const mousePos = getMousePos(e);
 
-    if (isResizing && selectedObject) {
+    if (isRotating && selectedObject) {
+      // Calculate rotation angle
+      const centerX = (selectedObject.x || 0) + (selectedObject.width || 100) / 2;
+      const centerY = (selectedObject.y || 0) + (selectedObject.height || 100) / 2;
+
+      const deltaX = mousePos.x - centerX;
+      const deltaY = mousePos.y - centerY;
+
+      // Calculate angle in degrees (0-360)
+      let angle = Math.atan2(deltaY, deltaX) * (180 / Math.PI) + 90; // +90 to make 0° point upward
+      if (angle < 0) angle += 360;
+      if (angle > 360) angle -= 360;
+
+      const updatedLayers = layers.map(layer => {
+        if (layer.id === selectedObject.id) {
+          return {
+            ...layer,
+            rotation: Math.round(angle)
+          };
+        }
+        return layer;
+      });
+
+      onLayersChange(updatedLayers);
+    } else if (isResizing && selectedObject) {
       const deltaX = mousePos.x - lastMousePos.x;
       const deltaY = mousePos.y - lastMousePos.y;
 
@@ -836,6 +882,7 @@ export function CanvasArea({
     setIsDragging(false);
     setIsResizing(false);
     setResizeHandle('');
+    setIsRotating(false);
   };
 
   const handleDrop = async (e: React.DragEvent<HTMLCanvasElement>) => {
@@ -1137,7 +1184,7 @@ export function CanvasArea({
 
         <canvas
           ref={canvasRef}
-          className={`block ${isDragging || isResizing ? 'cursor-move' : 'cursor-crosshair'}`}
+          className={`block ${isDragging || isResizing ? 'cursor-move' : isRotating ? 'cursor-grab' : 'cursor-crosshair'}`}
           style={{ width: '800px', height: '600px' }}
           onMouseDown={handleMouseDown}
           onMouseMove={handleMouseMove}

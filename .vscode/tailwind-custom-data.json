@@ -1,0 +1,57 @@
+{
+  "version": 1.1,
+  "atDirectives": [
+    {
+      "name": "@tailwind",
+      "description": "Use the @tailwind directive to insert Tailwind's base, components, utilities and variants styles into your CSS.",
+      "references": [
+        {
+          "name": "Tailwind CSS Documentation",
+          "url": "https://tailwindcss.com/docs/functions-and-directives#tailwind"
+        }
+      ]
+    },
+    {
+      "name": "@apply",
+      "description": "Use @apply to inline any existing utility classes into your own custom CSS.",
+      "references": [
+        {
+          "name": "Tailwind CSS Documentation",
+          "url": "https://tailwindcss.com/docs/functions-and-directives#apply"
+        }
+      ]
+    }
+  ],
+  "properties": [
+    {
+      "name": "ring",
+      "description": "Utilities for creating outline rings with box-shadows.",
+      "references": [
+        {
+          "name": "Tailwind CSS Documentation",
+          "url": "https://tailwindcss.com/docs/ring-width"
+        }
+      ]
+    },
+    {
+      "name": "ring-color",
+      "description": "Utilities for setting the color of outline rings.",
+      "references": [
+        {
+          "name": "Tailwind CSS Documentation",
+          "url": "https://tailwindcss.com/docs/ring-color"
+        }
+      ]
+    },
+    {
+      "name": "ring-offset",
+      "description": "Utilities for setting the offset of outline rings.",
+      "references": [
+        {
+          "name": "Tailwind CSS Documentation",
+          "url": "https://tailwindcss.com/docs/ring-offset-width"
+        }
+      ]
+    }
+  ]
+}

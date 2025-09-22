@@ -82,7 +82,7 @@ export function Sidebar({ isOpen, onToggle }: SidebarProps) {
       {/* Skip to main content link for accessibility */}
       <a
         href="#main-content"
-        className="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 bg-blue-500 text-white px-4 py-2 rounded-lg z-50 shadow-lg"
+        className="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 bg-primary text-primary-foreground px-4 py-2 rounded-lg z-50 shadow-lg"
       >
         Skip to main content
       </a>
@@ -162,13 +162,13 @@ export function Sidebar({ isOpen, onToggle }: SidebarProps) {
 
                     {/* Active indicator */}
                     {isActive && (
-                      <div className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-8 bg-blue-500 rounded-r-full" />
+                      <div className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-8 bg-primary rounded-r-full" />
                     )}
 
                     <div className={cn(
                       'relative flex items-center justify-center w-10 h-10 rounded-xl mr-4 transition-all duration-300 shadow-sm',
                       isActive
-                        ? 'bg-blue-500 text-white shadow-blue-500/25'
+                        ? 'bg-primary text-primary-foreground shadow-primary/25'
                         : 'bg-muted text-muted-foreground group-hover:bg-accent group-hover:text-accent-foreground'
                     )} aria-hidden="true">
                       <item.icon className="h-5 w-5" />

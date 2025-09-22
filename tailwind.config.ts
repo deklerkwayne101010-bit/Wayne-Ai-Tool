@@ -1,50 +1,50 @@
-/** @type {import('tailwindcss').Config} */
-const colors = require('tailwindcss/colors');
+import type { Config } from "tailwindcss";
+import typography from "@tailwindcss/typography";
 
-module.exports = {
+const config: Config = {
+  darkMode: ["class"],
   content: [
     "./src/pages/**/*.{js,ts,jsx,tsx,mdx}",
     "./src/components/**/*.{js,ts,jsx,tsx,mdx}",
     "./src/app/**/*.{js,ts,jsx,tsx,mdx}",
+    "./src/app/globals.css",
   ],
   theme: {
     extend: {
       colors: {
-        ...colors,
-        border: "hsl(var(--border))",
-        input: "hsl(var(--input))",
-        ring: "hsl(var(--ring))",
-        background: "hsl(var(--background))",
-        foreground: "hsl(var(--foreground))",
-        primary: {
-          DEFAULT: "hsl(var(--primary))",
-          foreground: "hsl(var(--primary-foreground))",
-        },
-        secondary: {
-          DEFAULT: "hsl(var(--secondary))",
-          foreground: "hsl(var(--secondary-foreground))",
-          hover: "hsl(var(--secondary-hover))",
-        },
-        destructive: {
-          DEFAULT: "hsl(var(--destructive))",
-          foreground: "hsl(var(--destructive-foreground))",
-        },
-        muted: {
-          DEFAULT: "hsl(var(--muted))",
-          foreground: "hsl(var(--muted-foreground))",
-        },
-        accent: {
-          DEFAULT: "hsl(var(--accent))",
-          foreground: "hsl(var(--accent-foreground))",
+        background: "var(--background)",
+        foreground: "var(--foreground)",
+        card: {
+          DEFAULT: "var(--card)",
+          foreground: "var(--card-foreground)",
         },
         popover: {
-          DEFAULT: "hsl(var(--popover))",
-          foreground: "hsl(var(--popover-foreground))",
+          DEFAULT: "var(--popover)",
+          foreground: "var(--popover-foreground)",
         },
-        card: {
-          DEFAULT: "hsl(var(--card))",
-          foreground: "hsl(var(--card-foreground))",
+        primary: {
+          DEFAULT: "var(--primary)",
+          foreground: "var(--primary-foreground)",
         },
+        secondary: {
+          DEFAULT: "var(--secondary)",
+          foreground: "var(--secondary-foreground)",
+        },
+        muted: {
+          DEFAULT: "var(--muted)",
+          foreground: "var(--muted-foreground)",
+        },
+        accent: {
+          DEFAULT: "var(--accent)",
+          foreground: "var(--accent-foreground)",
+        },
+        destructive: {
+          DEFAULT: "var(--destructive)",
+          foreground: "var(--destructive-foreground)",
+        },
+        border: "var(--border)",
+        input: "var(--input)",
+        ring: "var(--ring)",
       },
       borderRadius: {
         lg: "var(--radius)",
@@ -55,12 +55,18 @@ module.exports = {
         sans: ["var(--font-geist-sans)", "sans-serif"],
         mono: ["var(--font-geist-mono)", "monospace"],
       },
+      animation: {
+        "fade-in": "fadeIn var(--transition-normal) ease-out",
+        "slide-in-bottom": "slideInFromBottom var(--transition-normal) ease-out",
+        "slide-in-left": "slideInFromLeft var(--transition-normal) ease-out",
+        "pulse-glow": "pulse-glow 2s infinite",
+      },
       keyframes: {
-        "fade-in": {
+        fadeIn: {
           from: { opacity: "0" },
           to: { opacity: "1" },
         },
-        "slide-in-bottom": {
+        slideInFromBottom: {
           from: {
             opacity: "0",
             transform: "translateY(1rem)",
@@ -70,7 +76,7 @@ module.exports = {
             transform: "translateY(0)",
           },
         },
-        "slide-in-left": {
+        slideInFromLeft: {
           from: {
             opacity: "0",
             transform: "translateX(-1rem)",
@@ -89,13 +95,9 @@ module.exports = {
           },
         },
       },
-      animation: {
-        "fade-in": "fadeIn var(--transition-normal) ease-out",
-        "slide-in-bottom": "slideInFromBottom var(--transition-normal) ease-out",
-        "slide-in-left": "slideInFromLeft var(--transition-normal) ease-out",
-        "pulse-glow": "pulse-glow 2s infinite",
-      },
     },
   },
-  plugins: [require('@tailwindcss/typography')],
+  plugins: [typography],
 };
+
+export default config;

@@ -272,3 +272,198 @@ export interface AdvancedTextFormattingProps {
   onObjectUpdate: (object: Layer) => void;
   propertyData: PropertyData;
 }
+
+// Template System Types
+export interface Template {
+  id: string;
+  name: string;
+  description: string;
+  category: TemplateCategory;
+  tags: string[];
+  thumbnail?: string;
+  preview?: string;
+  layers: Layer[];
+  canvasSize: CanvasSize;
+  propertyData: PropertyData;
+  isPublic: boolean;
+  isPremium: boolean;
+  authorId: string;
+  authorName: string;
+  downloads: number;
+  rating: number;
+  totalRatings: number;
+  version: string;
+  createdAt: string;
+  updatedAt: string;
+  metadata: TemplateMetadata;
+}
+
+export interface TemplateCategory {
+  id: string;
+  name: string;
+  description: string;
+  icon: string;
+  color: string;
+}
+
+export interface CanvasSize {
+  width: number;
+  height: number;
+  name: string; // e.g., "A4", "Instagram Post", "Facebook Cover"
+  aspectRatio: number;
+}
+
+export interface TemplateMetadata {
+  targetAudience?: string[];
+  propertyTypes?: string[];
+  regions?: string[];
+  languages?: string[];
+  estimatedCompletionTime?: number; // in minutes
+  difficulty?: 'beginner' | 'intermediate' | 'advanced';
+  aiGenerated?: boolean;
+  customizationLevel?: 'low' | 'medium' | 'high';
+}
+
+export interface TemplateVersion {
+  id: string;
+  templateId: string;
+  version: string;
+  changes: string;
+  layers: Layer[];
+  canvasSize: CanvasSize;
+  propertyData: PropertyData;
+  createdAt: string;
+  createdBy: string;
+}
+
+export interface TemplateRating {
+  id: string;
+  templateId: string;
+  userId: string;
+  rating: number;
+  review?: string;
+  createdAt: string;
+}
+
+export interface TemplateCollection {
+  id: string;
+  name: string;
+  description: string;
+  templates: string[]; // template IDs
+  authorId: string;
+  isPublic: boolean;
+  tags: string[];
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface TemplateSearchFilters {
+  category?: string;
+  tags?: string[];
+  isPremium?: boolean;
+  minRating?: number;
+  author?: string;
+  sortBy?: 'popular' | 'rating' | 'newest' | 'downloads';
+  searchTerm?: string;
+}
+
+export interface TemplateMarketplaceStats {
+  totalTemplates: number;
+  totalDownloads: number;
+  totalAuthors: number;
+  averageRating: number;
+  categoriesBreakdown: Record<string, number>;
+}
+
+// Template Editor Types
+export interface TemplateEditorState {
+  currentTemplate: Template | null;
+  layers: Layer[];
+  selectedLayer: Layer | null;
+  canvasSize: CanvasSize;
+  propertyData: PropertyData;
+  history: TemplateHistoryState[];
+  historyIndex: number;
+  isDirty: boolean;
+  isSaving: boolean;
+  lastSaved: string | null;
+}
+
+export interface TemplateHistoryState {
+  layers: Layer[];
+  canvasSize: CanvasSize;
+  propertyData: PropertyData;
+  timestamp: number;
+  action: string;
+}
+
+export interface TemplateGenerationRequest {
+  category: string;
+  propertyType: string;
+  targetAudience: string;
+  style: string;
+  canvasSize: CanvasSize;
+  includeElements: string[];
+  propertyData: Partial<PropertyData>;
+}
+
+export interface TemplateGenerationResponse {
+  template: Template;
+  suggestions: LayoutSuggestion[];
+  estimatedCredits: number;
+}
+
+// Template Library Types
+export interface TemplateLibraryProps {
+  onTemplateSelect: (template: Template) => void;
+  onTemplateApply: (template: Template) => void;
+  onTemplateCreate: () => void;
+  filters?: TemplateSearchFilters;
+  showUserTemplates?: boolean;
+  showMarketplace?: boolean;
+}
+
+export interface TemplateCardProps {
+  template: Template;
+  onSelect: (template: Template) => void;
+  onApply: (template: Template) => void;
+  onEdit?: (template: Template) => void;
+  onDelete?: (template: Template) => void;
+  showActions: boolean;
+  isOwned: boolean;
+}
+
+// Template Marketplace Types
+export interface MarketplaceTemplate extends Template {
+  price?: number;
+  currency?: string;
+  license: 'free' | 'premium' | 'subscription';
+  featured: boolean;
+  trending: boolean;
+}
+
+export interface TemplatePurchase {
+  id: string;
+  templateId: string;
+  buyerId: string;
+  sellerId: string;
+  amount: number;
+  currency: string;
+  status: 'pending' | 'completed' | 'refunded';
+  purchasedAt: string;
+}
+
+// AI Template Generation Types
+export interface AITemplateGeneratorProps {
+  propertyData: PropertyData;
+  onTemplateGenerated: (template: Template) => void;
+  onSuggestionApplied: (suggestion: LayoutSuggestion) => void;
+}
+
+export interface TemplateGenerationOptions {
+  style: 'modern' | 'classic' | 'minimal' | 'bold' | 'elegant';
+  colorScheme: 'warm' | 'cool' | 'neutral' | 'vibrant';
+  layout: 'single-column' | 'multi-column' | 'grid' | 'hero';
+  elements: string[];
+  targetPlatform?: string;
+}

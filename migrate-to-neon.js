@@ -122,6 +122,168 @@ BEGIN
 END;
 $$ language 'plpgsql';
 
+-- Create template_categories table
+CREATE TABLE IF NOT EXISTS template_categories (
+  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  name TEXT NOT NULL UNIQUE,
+  description TEXT,
+  icon TEXT NOT NULL,
+  color TEXT NOT NULL,
+  sort_order INTEGER DEFAULT 0,
+  created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+);
+
+-- Create canvas_sizes table
+CREATE TABLE IF NOT EXISTS canvas_sizes (
+  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  name TEXT NOT NULL UNIQUE,
+  width INTEGER NOT NULL,
+  height INTEGER NOT NULL,
+  aspect_ratio DECIMAL NOT NULL,
+  category TEXT DEFAULT 'social', -- 'social', 'print', 'web', 'presentation'
+  created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+);
+
+-- Create templates table
+CREATE TABLE IF NOT EXISTS templates (
+  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  name TEXT NOT NULL,
+  description TEXT,
+  category_id UUID REFERENCES template_categories(id),
+  canvas_size_id UUID REFERENCES canvas_sizes(id),
+  author_id UUID REFERENCES users(id) ON DELETE CASCADE,
+  author_name TEXT NOT NULL,
+  thumbnail_url TEXT,
+  preview_url TEXT,
+  layers JSONB NOT NULL DEFAULT '[]',
+  property_data JSONB NOT NULL DEFAULT '{}',
+  metadata JSONB DEFAULT '{}',
+  tags TEXT[] DEFAULT '{}',
+  is_public BOOLEAN DEFAULT false,
+  is_premium BOOLEAN DEFAULT false,
+  version TEXT DEFAULT '1.0.0',
+  downloads INTEGER DEFAULT 0,
+  rating DECIMAL(3,2) DEFAULT 0,
+  total_ratings INTEGER DEFAULT 0,
+  featured BOOLEAN DEFAULT false,
+  trending BOOLEAN DEFAULT false,
+  price DECIMAL DEFAULT 0,
+  currency TEXT DEFAULT 'USD',
+  license TEXT DEFAULT 'free', -- 'free', 'premium', 'subscription'
+  created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+  updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+);
+
+-- Create template_versions table
+CREATE TABLE IF NOT EXISTS template_versions (
+  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  template_id UUID REFERENCES templates(id) ON DELETE CASCADE,
+  version TEXT NOT NULL,
+  changes TEXT,
+  layers JSONB NOT NULL,
+  canvas_size JSONB NOT NULL,
+  property_data JSONB NOT NULL,
+  created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+  created_by UUID REFERENCES users(id)
+);
+
+-- Create template_ratings table
+CREATE TABLE IF NOT EXISTS template_ratings (
+  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  template_id UUID REFERENCES templates(id) ON DELETE CASCADE,
+  user_id UUID REFERENCES users(id) ON DELETE CASCADE,
+  rating INTEGER NOT NULL CHECK (rating >= 1 AND rating <= 5),
+  review TEXT,
+  created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+  UNIQUE(template_id, user_id)
+);
+
+-- Create template_collections table
+CREATE TABLE IF NOT EXISTS template_collections (
+  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  name TEXT NOT NULL,
+  description TEXT,
+  author_id UUID REFERENCES users(id) ON DELETE CASCADE,
+  templates UUID[] DEFAULT '{}',
+  is_public BOOLEAN DEFAULT false,
+  tags TEXT[] DEFAULT '{}',
+  created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+  updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+);
+
+-- Create template_purchases table
+CREATE TABLE IF NOT EXISTS template_purchases (
+  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  template_id UUID REFERENCES templates(id) ON DELETE CASCADE,
+  buyer_id UUID REFERENCES users(id) ON DELETE CASCADE,
+  seller_id UUID REFERENCES users(id) ON DELETE CASCADE,
+  amount DECIMAL NOT NULL,
+  currency TEXT DEFAULT 'USD',
+  status TEXT DEFAULT 'completed', -- 'pending', 'completed', 'refunded'
+  purchased_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+);
+
+-- Create template_downloads table
+CREATE TABLE IF NOT EXISTS template_downloads (
+  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  template_id UUID REFERENCES templates(id) ON DELETE CASCADE,
+  user_id UUID REFERENCES users(id) ON DELETE CASCADE,
+  downloaded_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+);
+
+-- Create indexes for better performance
+CREATE INDEX IF NOT EXISTS idx_templates_author_id ON templates(author_id);
+CREATE INDEX IF NOT EXISTS idx_templates_category_id ON templates(category_id);
+CREATE INDEX IF NOT EXISTS idx_templates_canvas_size_id ON templates(canvas_size_id);
+CREATE INDEX IF NOT EXISTS idx_templates_is_public ON templates(is_public);
+CREATE INDEX IF NOT EXISTS idx_templates_is_premium ON templates(is_premium);
+CREATE INDEX IF NOT EXISTS idx_templates_featured ON templates(featured);
+CREATE INDEX IF NOT EXISTS idx_templates_trending ON templates(trending);
+CREATE INDEX IF NOT EXISTS idx_templates_tags ON templates USING GIN(tags);
+CREATE INDEX IF NOT EXISTS idx_template_versions_template_id ON template_versions(template_id);
+CREATE INDEX IF NOT EXISTS idx_template_ratings_template_id ON template_ratings(template_id);
+CREATE INDEX IF NOT EXISTS idx_template_ratings_user_id ON template_ratings(user_id);
+CREATE INDEX IF NOT EXISTS idx_template_collections_author_id ON template_collections(author_id);
+CREATE INDEX IF NOT EXISTS idx_template_collections_templates ON template_collections USING GIN(templates);
+CREATE INDEX IF NOT EXISTS idx_template_purchases_buyer_id ON template_purchases(buyer_id);
+CREATE INDEX IF NOT EXISTS idx_template_purchases_seller_id ON template_purchases(seller_id);
+CREATE INDEX IF NOT EXISTS idx_template_downloads_template_id ON template_downloads(template_id);
+CREATE INDEX IF NOT EXISTS idx_template_downloads_user_id ON template_downloads(user_id);
+
+-- Add updated_at triggers for template tables
+CREATE TRIGGER update_templates_updated_at BEFORE UPDATE ON templates FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
+CREATE TRIGGER update_template_collections_updated_at BEFORE UPDATE ON template_collections FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
+
+-- Insert default template categories
+INSERT INTO template_categories (name, description, icon, color, sort_order) VALUES
+  ('Residential', 'Templates for residential property marketing', 'home', '#10b981', 1),
+  ('Commercial', 'Templates for commercial and office properties', 'building', '#3b82f6', 2),
+  ('Luxury', 'Premium templates for high-end properties', 'crown', '#f59e0b', 3),
+  ('Multi-Unit', 'Templates for apartments and complexes', 'building-2', '#8b5cf6', 4),
+  ('Land', 'Templates for vacant land and development', 'map-pin', '#ef4444', 5),
+  ('Industrial', 'Templates for industrial properties', 'factory', '#6b7280', 6),
+  ('Social Media', 'Templates optimized for social platforms', 'share', '#ec4899', 7),
+  ('Print', 'Templates for print marketing materials', 'printer', '#059669', 8)
+ON CONFLICT (name) DO NOTHING;
+
+-- Insert default canvas sizes
+INSERT INTO canvas_sizes (name, width, height, aspect_ratio, category) VALUES
+  ('Instagram Post', 1080, 1080, 1.0, 'social'),
+  ('Instagram Story', 1080, 1920, 0.5625, 'social'),
+  ('Facebook Post', 1200, 630, 1.9048, 'social'),
+  ('Facebook Cover', 820, 312, 2.6282, 'social'),
+  ('Twitter Post', 1200, 675, 1.7778, 'social'),
+  ('LinkedIn Post', 1200, 627, 1.9139, 'social'),
+  ('A4 Portrait', 595, 842, 0.7071, 'print'),
+  ('A4 Landscape', 842, 595, 1.4142, 'print'),
+  ('Letter Portrait', 612, 792, 0.7727, 'print'),
+  ('Letter Landscape', 792, 612, 1.2941, 'print'),
+  ('Business Card', 336, 192, 1.75, 'print'),
+  ('Flyer', 595, 395, 1.5063, 'print'),
+  ('Web Banner', 1200, 400, 3.0, 'web'),
+  ('Presentation Slide', 1024, 576, 1.7778, 'presentation')
+ON CONFLICT (name) DO NOTHING;
+
 -- Add updated_at triggers
 CREATE TRIGGER update_users_updated_at BEFORE UPDATE ON users FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 CREATE TRIGGER update_properties_updated_at BEFORE UPDATE ON properties FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();

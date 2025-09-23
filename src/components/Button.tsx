@@ -2,7 +2,7 @@ import { cn } from '@/lib/utils'
 import { Loader2 } from 'lucide-react'
 
 interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
-  variant?: 'primary' | 'secondary' | 'outline' | 'ghost' | 'destructive' | 'success'
+  variant?: 'primary' | 'secondary' | 'outline' | 'ghost' | 'destructive' | 'success' | 'gradient' | 'glass' | 'accent'
   size?: 'xs' | 'sm' | 'md' | 'lg' | 'xl'
   children: React.ReactNode
   loading?: boolean
@@ -26,39 +26,49 @@ export function Button({
   const isDisabled = disabled || loading
 
   const baseClasses = cn(
-    'inline-flex items-center justify-center font-medium transition-all duration-200',
+    'inline-flex items-center justify-center font-semibold transition-all duration-300',
     'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2',
     'disabled:pointer-events-none disabled:opacity-50',
-    'active:scale-[0.98] transform',
+    'active:scale-[0.98] transform hover-lift',
     fullWidth && 'w-full'
   )
 
   const variantClasses = {
     primary: cn(
-      'bg-primary text-primary-foreground hover:bg-primary/90',
-      'focus-visible:ring-primary shadow-sm hover:shadow-md',
+      'btn-primary text-white shadow-lg hover:shadow-xl',
       'border border-primary/20'
     ),
     secondary: cn(
-      'bg-secondary text-secondary-foreground hover:bg-secondary/80',
-      'focus-visible:ring-secondary shadow-sm hover:shadow-md'
+      'btn-secondary text-white shadow-lg hover:shadow-xl',
+      'border border-secondary/20'
     ),
     outline: cn(
-      'border border-border bg-background text-foreground',
-      'hover:bg-accent hover:text-accent-foreground',
-      'focus-visible:ring-primary shadow-sm hover:shadow-md'
+      'btn-outline border-2 shadow-sm hover:shadow-md',
+      'focus-visible:ring-primary'
     ),
     ghost: cn(
-      'text-foreground hover:bg-accent hover:text-accent-foreground',
+      'btn-ghost hover:bg-accent/50',
       'focus-visible:ring-primary'
     ),
     destructive: cn(
-      'bg-destructive text-destructive-foreground hover:bg-destructive/90',
-      'focus-visible:ring-destructive shadow-sm hover:shadow-md'
+      'btn-destructive text-white shadow-lg hover:shadow-xl',
+      'border border-destructive/20'
     ),
     success: cn(
-      'bg-green-600 text-white hover:bg-green-700',
-      'focus-visible:ring-green-600 shadow-sm hover:shadow-md'
+      'btn-success text-white shadow-lg hover:shadow-xl',
+      'border border-green-500/20'
+    ),
+    gradient: cn(
+      'btn-gradient text-white shadow-lg hover:shadow-xl',
+      'border border-primary/20'
+    ),
+    glass: cn(
+      'glass-button text-white shadow-lg hover:shadow-xl',
+      'border border-white/20'
+    ),
+    accent: cn(
+      'btn-accent text-white shadow-lg hover:shadow-xl',
+      'border border-accent/20'
     ),
   }
 

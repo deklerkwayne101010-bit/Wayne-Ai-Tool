@@ -20,7 +20,7 @@ export interface PropertyData {
 
 export interface Layer {
   id: string;
-  type: 'text' | 'shape' | 'icon' | 'image' | 'template' | 'uploaded';
+  type: 'text' | 'shape' | 'icon' | 'image' | 'template' | 'uploaded' | 'group' | 'svg' | 'video' | 'audio' | 'frame';
   x: number;
   y: number;
   width: number;
@@ -30,18 +30,77 @@ export interface Layer {
   visible?: boolean;
   locked?: boolean;
 
+  // Layer organization
+  name?: string;
+  description?: string;
+  groupId?: string;
+  layerOrder?: number;
+  parentLayer?: string;
+
   // Text properties
   content?: string;
   fontSize?: number;
   fontFamily?: string;
   fontWeight?: string;
   color?: string;
+  textAlign?: 'left' | 'center' | 'right' | 'justify';
+  textBaseline?: 'top' | 'middle' | 'bottom' | 'alphabetic';
+  lineHeight?: number;
+  letterSpacing?: number;
+  textShadow?: {
+    color: string;
+    blur: number;
+    offsetX: number;
+    offsetY: number;
+  }[];
+  textTransform?: 'none' | 'uppercase' | 'lowercase' | 'capitalize';
+  textDecoration?: 'none' | 'underline' | 'overline' | 'line-through';
+  verticalAlign?: 'top' | 'center' | 'bottom';
 
   // Shape properties
-  shape?: string;
+  shape?: 'rectangle' | 'circle' | 'triangle' | 'diamond' | 'hexagon' | 'star' | 'heart' | 'arrow' | 'polygon' |
+          // Geometric shapes
+          'circle' | 'oval-horizontal' | 'oval-vertical' | 'equilateral-triangle' | 'right-triangle' | 'isosceles-triangle' |
+          'hexagon' | 'octagon' | 'diamond' | 'pentagon' | 'star-5point' | 'star-6point' | 'star-8point' | 'heart' |
+          // Decorative frames
+          'ornate-vintage' | 'modern-minimalist' | 'art-deco' | 'victorian-ornamental' | 'rustic-wooden' | 'metallic-industrial' |
+          // Themed frames
+          'christmas-wreath' | 'halloween-pumpkin' | 'easter-egg' | 'leaf-border' | 'flower-petal' | 'cloud-shape' |
+          'sports-ball' | 'trophy-cup' | 'medal-badge' | 'plate-round' | 'utensil-border' | 'gear-tech' | 'circuit-border' | 'screen-display' |
+          // Professional frames
+          'certificate-classic' | 'award-plaque' | 'business-card' | 'id-badge' | 'document-letter' | 'contract-seal' |
+          // Creative & fun frames
+          'speech-bubble' | 'thought-bubble' | 'comic-panel' | 'movie-poster' | 'polaroid-photo' | 'puzzle-piece' | 'jigsaw-border';
   fill?: string;
   stroke?: string;
+  strokeWidth?: number;
+  strokeCap?: 'butt' | 'round' | 'square';
+  strokeJoin?: 'miter' | 'round' | 'bevel';
   borderRadius?: number;
+  cornerRadius?: { tl: number; tr: number; br: number; bl: number };
+
+  // Advanced shape properties
+  sides?: number; // for polygons
+  innerRadius?: number; // for stars, rings
+  outerRadius?: number;
+  startAngle?: number;
+  endAngle?: number;
+
+  // Frame-specific properties
+  frameId?: string; // Reference to frame library
+  frameCategory?: string;
+  frameStyle?: {
+    fill: string;
+    stroke: string;
+    strokeWidth: number;
+    opacity: number;
+    shadow?: {
+      color: string;
+      blur: number;
+      offsetX: number;
+      offsetY: number;
+    };
+  };
 
   // Image fill properties (for smart snapping)
   imageFill?: {
@@ -54,21 +113,150 @@ export interface Layer {
 
   // Icon properties
   icon?: string;
+  iconSize?: number;
+  iconColor?: string;
 
   // Image properties
   emoji?: string;
+  imageUrl?: string;
+  imageAlt?: string;
+  imageTitle?: string;
+  placeholderIcon?: string;
+
+  // SVG properties
+  svgContent?: string;
+  svgViewBox?: string;
+
+  // Video properties
+  videoUrl?: string;
+  videoPoster?: string;
+  videoControls?: boolean;
+  videoAutoplay?: boolean;
+  videoLoop?: boolean;
+  videoMuted?: boolean;
+
+  // Audio properties
+  audioUrl?: string;
+  audioControls?: boolean;
+  audioAutoplay?: boolean;
+  audioLoop?: boolean;
 
   // Template properties
-  name?: string;
-  thumbnail?: string;
-  file_url?: string;
+  templateId?: string;
+  templateName?: string;
+  templateThumbnail?: string;
+  templateFileUrl?: string;
 
   // Uploaded asset properties
   file_path?: string;
   file_size?: number;
+  file_type?: string;
   uploaded_at?: string;
+  originalName?: string;
 
-  // Additional properties
+  // Advanced visual effects
+  shadow?: {
+    color: string;
+    blur: number;
+    offsetX: number;
+    offsetY: number;
+  };
+  glow?: {
+    color: string;
+    blur: number;
+    strength: number;
+  };
+  blur?: {
+    type: 'none' | 'blur' | 'motion' | 'radial';
+    amount: number;
+    direction?: number;
+  };
+  gradient?: {
+    type: 'linear' | 'radial' | 'conic';
+    stops: { color: string; position: number }[];
+    angle?: number;
+    center?: { x: number; y: number };
+  };
+
+  // Animation properties
+  animation?: {
+    type: 'none' | 'fade' | 'slide' | 'bounce' | 'rotate' | 'scale' | 'pulse';
+    duration: number;
+    delay: number;
+    easing: string;
+    iterations: number;
+    direction: 'normal' | 'reverse' | 'alternate';
+  };
+
+  // Interactive properties
+  interactive?: {
+    type: 'none' | 'button' | 'link' | 'hover' | 'click';
+    action?: string;
+    url?: string;
+    target?: '_blank' | '_self' | '_parent' | '_top';
+    onClick?: string;
+    onHover?: string;
+    onMouseEnter?: string;
+    onMouseLeave?: string;
+  };
+
+  // Responsive properties
+  responsive?: {
+    hideOnMobile?: boolean;
+    hideOnTablet?: boolean;
+    hideOnDesktop?: boolean;
+    mobileWidth?: number;
+    mobileHeight?: number;
+    tabletWidth?: number;
+    tabletHeight?: number;
+  };
+
+  // Accessibility properties
+  accessibility?: {
+    altText?: string;
+    ariaLabel?: string;
+    role?: string;
+    tabIndex?: number;
+    describedBy?: string;
+  };
+
+  // Data binding properties
+  dataBinding?: {
+    field: string;
+    type: 'text' | 'image' | 'number' | 'date' | 'currency';
+    format?: string;
+    fallback?: string;
+  };
+
+  // Layer metadata
+  metadata?: {
+    created: string;
+    modified: string;
+    author: string;
+    version: string;
+    tags: string[];
+    notes?: string;
+  };
+
+  // Curve path properties for advanced shapes
+  curvePath?: {
+    points: {
+      x: number;
+      y: number;
+      type: 'corner' | 'smooth' | 'symmetric';
+      handle1?: { x: number; y: number };
+      handle2?: { x: number; y: number };
+    }[];
+    isClosed: boolean;
+    strokeWidth: number;
+    strokeColor: string;
+    fillColor?: string;
+  };
+
+  // Custom properties for extensibility
+  customProperties?: Record<string, any>;
+
+  // Additional properties for future extensions
   [key: string]: any;
 }
 
@@ -81,7 +269,7 @@ export interface EditorState {
 export interface AssetItem {
   id: string;
   name: string;
-  type: 'text' | 'shape' | 'icon' | 'image' | 'template' | 'uploaded';
+  type: 'text' | 'shape' | 'icon' | 'image' | 'template' | 'uploaded' | 'frame';
   category?: string;
   icon?: string;
   emoji?: string;
@@ -95,6 +283,11 @@ export interface AssetItem {
   fontFamily?: string;
   shape?: string;
   borderRadius?: number;
+  // Frame-specific properties
+  frameId?: string;
+  frameCategory?: string;
+  svgPath?: string;
+  viewBox?: string;
   // Uploaded asset properties
   file_url?: string;
   file_path?: string;
@@ -157,6 +350,7 @@ export interface TopToolbarProps {
   canRedo: boolean;
   onExport: () => void;
   onSave?: () => void;
+  onReset?: () => void;
   onProperty24Import?: () => void;
   onEnhancedProperty24Import?: () => void;
   onTemplateSizeSelect?: () => void;
@@ -322,6 +516,71 @@ export interface TemplateMetadata {
   difficulty?: 'beginner' | 'intermediate' | 'advanced';
   aiGenerated?: boolean;
   customizationLevel?: 'low' | 'medium' | 'high';
+  // Enhanced metadata for professional templates
+  designStyle?: 'modern' | 'classic' | 'minimalist' | 'bold' | 'elegant' | 'vintage' | 'contemporary';
+  colorScheme?: 'warm' | 'cool' | 'neutral' | 'vibrant' | 'monochromatic' | 'complementary';
+  layoutType?: 'single-column' | 'multi-column' | 'grid' | 'hero' | 'magazine' | 'brochure';
+  responsiveDesign?: boolean;
+  mobileOptimized?: boolean;
+  socialMediaOptimized?: boolean;
+  printOptimized?: boolean;
+  animationSupport?: boolean;
+  interactiveElements?: boolean;
+  compatibility?: {
+    platforms: string[];
+    software: string[];
+    browsers: string[];
+  };
+  performance?: {
+    loadTime: 'fast' | 'medium' | 'slow';
+    fileSize: 'small' | 'medium' | 'large';
+    complexity: 'low' | 'medium' | 'high';
+  };
+  seoOptimized?: boolean;
+  accessibilityCompliant?: boolean;
+  brandGuidelines?: string[];
+  industryStandards?: string[];
+  lastValidated?: string;
+  validationScore?: number; // 0-100
+  templateVersion?: string;
+  changelog?: string[];
+  dependencies?: string[];
+  recommendedAddons?: string[];
+  supportLevel?: 'basic' | 'premium' | 'enterprise';
+  licenseType?: 'free' | 'premium' | 'commercial' | 'enterprise';
+  usageRestrictions?: string[];
+  tags?: string[];
+  keywords?: string[];
+  description?: string;
+  features?: string[];
+  benefits?: string[];
+  useCases?: string[];
+  similarTemplates?: string[];
+  relatedCategories?: string[];
+  rating?: {
+    overall: number;
+    design: number;
+    usability: number;
+    performance: number;
+    accessibility: number;
+  };
+  reviews?: {
+    count: number;
+    average: number;
+    distribution: { [key: number]: number };
+  };
+  analytics?: {
+    views: number;
+    downloads: number;
+    conversions: number;
+    bounceRate: number;
+  };
+  pricing?: {
+    basePrice: number;
+    currency: string;
+    discount?: number;
+    validUntil?: string;
+  };
 }
 
 export interface TemplateVersion {
@@ -466,4 +725,76 @@ export interface TemplateGenerationOptions {
   layout: 'single-column' | 'multi-column' | 'grid' | 'hero';
   elements: string[];
   targetPlatform?: string;
+}
+
+// Frame System Types
+export interface FrameDefinition {
+  id: string;
+  name: string;
+  category: FrameCategory;
+  svgPath: string;
+  viewBox: string;
+  width: number;
+  height: number;
+  description?: string;
+  tags?: string[];
+  customizable?: boolean;
+  defaultFill?: string;
+  defaultStroke?: string;
+  strokeWidth?: number;
+}
+
+export type FrameCategory =
+  | 'geometric'
+  | 'decorative'
+  | 'themed'
+  | 'professional'
+  | 'creative'
+  | 'vintage'
+  | 'modern'
+  | 'nature'
+  | 'seasonal'
+  | 'sports'
+  | 'food'
+  | 'tech'
+  | 'artistic';
+
+export interface FrameStyle {
+  fill: string;
+  stroke: string;
+  strokeWidth: number;
+  opacity: number;
+  shadow?: {
+    color: string;
+    blur: number;
+    offsetX: number;
+    offsetY: number;
+  };
+}
+
+export interface FrameLibrary {
+  categories: Record<FrameCategory, string>;
+  frames: FrameDefinition[];
+  getFramesByCategory: (category: FrameCategory) => FrameDefinition[];
+  getFrameById: (id: string) => FrameDefinition | undefined;
+  searchFrames: (query: string) => FrameDefinition[];
+  getAllCategories: () => FrameCategory[];
+  getCategoryDisplayName: (category: FrameCategory) => string;
+  createFrameSVG: (frame: FrameDefinition, style?: Partial<FrameStyle>) => string;
+  getFramePreview: (frame: FrameDefinition, size?: number, style?: Partial<FrameStyle>) => string;
+}
+
+export interface FrameSelectionProps {
+  onFrameSelect: (frame: FrameDefinition) => void;
+  selectedCategory?: FrameCategory;
+  onCategoryChange?: (category: FrameCategory) => void;
+  searchQuery?: string;
+  onSearchChange?: (query: string) => void;
+}
+
+export interface FramePanelProps {
+  selectedFrame: FrameDefinition | null;
+  onFrameUpdate: (frame: FrameDefinition) => void;
+  onStyleUpdate: (style: FrameStyle) => void;
+  currentStyle: FrameStyle;
 }

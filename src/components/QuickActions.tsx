@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { FileText, Image, Users, Plus, ArrowRight } from 'lucide-react'
+import { FileText, Image, Users, Plus, ArrowRight, Layout } from 'lucide-react'
 import { Button } from './Button'
 
 interface QuickAction {
@@ -42,6 +42,15 @@ const quickActions: QuickAction[] = [
     href: '/crm',
     color: 'text-purple-600 dark:text-purple-400',
     bgColor: 'bg-gradient-to-br from-purple-50 to-pink-50 dark:from-purple-900/20 dark:to-pink-900/20',
+  },
+  {
+    id: 'browse-templates',
+    title: 'Browse Templates',
+    description: 'Explore professional design templates',
+    icon: Layout,
+    href: '/templates',
+    color: 'text-purple-600 dark:text-purple-400',
+    bgColor: 'bg-gradient-to-br from-purple-50 to-indigo-50 dark:from-purple-900/20 dark:to-indigo-900/20',
   },
   {
     id: 'add-credits',

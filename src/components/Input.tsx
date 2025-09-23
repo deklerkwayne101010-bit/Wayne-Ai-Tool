@@ -68,8 +68,8 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(({
       <div className="relative">
         {/* Left Icon */}
         {(leftIcon || isSearch) && (
-          <div className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground">
-            {leftIcon || <Search className="w-4 h-4" />}
+          <div className="absolute left-4 top-1/2 transform -translate-y-1/2 text-muted-foreground">
+            {leftIcon || <Search className="w-5 h-5" />}
           </div>
         )}
 
@@ -82,8 +82,8 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(({
           onChange={handleChange}
           className={cn(
             'input',
-            leftIcon || isSearch ? 'pl-10' : 'pl-3',
-            (rightIcon || isPassword || (clearable && inputValue)) ? 'pr-10' : 'pr-3',
+            leftIcon || isSearch ? 'pl-12' : 'pl-4',
+            (rightIcon || isPassword || (clearable && inputValue)) ? 'pr-12' : 'pr-4',
             error && 'border-destructive focus-visible:ring-destructive',
             fullWidth && 'w-full',
             className
@@ -92,7 +92,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(({
         />
 
         {/* Right Icon / Password Toggle / Clear Button */}
-        <div className="absolute right-3 top-1/2 transform -translate-y-1/2 flex items-center gap-1">
+        <div className="absolute right-4 top-1/2 transform -translate-y-1/2 flex items-center gap-1">
           {/* Clear Button */}
           {clearable && inputValue && (
             <button
@@ -183,15 +183,7 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(({
         ref={ref}
         id={textareaId}
         className={cn(
-          'flex min-h-[80px] w-full rounded-lg border border-border bg-input px-3 py-2 text-sm',
-          'ring-offset-background placeholder:text-muted-foreground',
-          'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2',
-          'disabled:cursor-not-allowed disabled:opacity-50',
-          'transition-colors duration-200',
-          resize === 'none' && 'resize-none',
-          resize === 'vertical' && 'resize-y',
-          resize === 'horizontal' && 'resize-x',
-          resize === 'both' && 'resize',
+          'input resize-y min-h-[100px]',
           error && 'border-destructive focus-visible:ring-destructive',
           fullWidth && 'w-full',
           className
@@ -259,7 +251,7 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(({
           ref={ref}
           id={selectId}
           className={cn(
-            'input appearance-none pr-10 cursor-pointer',
+            'input appearance-none pr-12 cursor-pointer',
             error && 'border-destructive focus-visible:ring-destructive',
             fullWidth && 'w-full',
             className
@@ -283,9 +275,9 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(({
         </select>
 
         {/* Dropdown Arrow */}
-        <div className="absolute right-3 top-1/2 transform -translate-y-1/2 pointer-events-none">
+        <div className="absolute right-4 top-1/2 transform -translate-y-1/2 pointer-events-none">
           <svg
-            className="w-4 h-4 text-muted-foreground"
+            className="w-5 h-5 text-muted-foreground"
             fill="none"
             stroke="currentColor"
             viewBox="0 0 24 24"

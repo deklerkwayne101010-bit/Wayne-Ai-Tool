@@ -6,6 +6,8 @@ import { useRouter } from 'next/navigation'
 import { Button } from '@/components/Button'
 import { useAuth } from '@/components/providers/AuthProvider'
 import { isDemoMode } from '@/lib/demo-mode'
+import { Layout, ArrowRight, Camera, Share2 } from 'lucide-react'
+import Link from 'next/link'
 
 export default function PhotoEnhancementPage() {
   const [selectedFiles, setSelectedFiles] = useState<File[]>([])
@@ -145,7 +147,7 @@ export default function PhotoEnhancementPage() {
         </p>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
         {/* Upload Section */}
         <div className="space-y-6">
           <div className="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6">
@@ -250,6 +252,74 @@ export default function PhotoEnhancementPage() {
                 <p>Your enhanced photos will appear here</p>
               </div>
             )}
+          </div>
+        </div>
+
+        {/* Template Suggestions Section */}
+        <div className="space-y-6">
+          <div className="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6">
+            <h2 className="text-xl font-semibold mb-4 text-gray-900 dark:text-white flex items-center gap-2">
+              <Layout className="w-5 h-5 text-blue-600" />
+              Template Suggestions
+            </h2>
+
+            <div className="space-y-4">
+              <div className="bg-gradient-to-br from-blue-50 to-indigo-100 dark:from-blue-900/20 dark:to-indigo-900/20 rounded-lg p-4 border border-blue-200 dark:border-blue-800">
+                <div className="flex items-start justify-between">
+                  <div className="flex-1">
+                    <div className="flex items-center gap-2 mb-2">
+                      <Camera className="w-4 h-4 text-blue-600" />
+                      <h3 className="font-semibold text-gray-900 dark:text-white">
+                        Social Media Bundle
+                      </h3>
+                    </div>
+                    <p className="text-sm text-gray-600 dark:text-gray-400 mb-3">
+                      Perfect for showcasing your enhanced photos on social platforms
+                    </p>
+                    <Link
+                      href="/templates?category=social-media"
+                      className="inline-flex items-center gap-2 text-blue-600 hover:text-blue-700 dark:text-blue-400 dark:hover:text-blue-300 font-medium text-sm transition-colors"
+                    >
+                      Browse Templates
+                      <ArrowRight className="w-3 h-3" />
+                    </Link>
+                  </div>
+                </div>
+              </div>
+
+              <div className="bg-gradient-to-br from-green-50 to-emerald-100 dark:from-green-900/20 dark:to-emerald-900/20 rounded-lg p-4 border border-green-200 dark:border-green-800">
+                <div className="flex items-start justify-between">
+                  <div className="flex-1">
+                    <div className="flex items-center gap-2 mb-2">
+                      <Share2 className="w-4 h-4 text-green-600" />
+                      <h3 className="font-semibold text-gray-900 dark:text-white">
+                        Property Showcase
+                      </h3>
+                    </div>
+                    <p className="text-sm text-gray-600 dark:text-gray-400 mb-3">
+                      Create stunning property presentations with your enhanced images
+                    </p>
+                    <Link
+                      href="/templates?category=property-showcase"
+                      className="inline-flex items-center gap-2 text-green-600 hover:text-green-700 dark:text-green-400 dark:hover:text-green-300 font-medium text-sm transition-colors"
+                    >
+                      View Templates
+                      <ArrowRight className="w-3 h-3" />
+                    </Link>
+                  </div>
+                </div>
+              </div>
+
+              <div className="text-center pt-4 border-t border-gray-200 dark:border-gray-700">
+                <Link
+                  href="/templates"
+                  className="inline-flex items-center gap-2 text-gray-600 hover:text-gray-800 dark:text-gray-400 dark:hover:text-gray-200 font-medium transition-colors"
+                >
+                  <Layout className="w-4 h-4" />
+                  Browse All Templates
+                </Link>
+              </div>
+            </div>
           </div>
         </div>
       </div>

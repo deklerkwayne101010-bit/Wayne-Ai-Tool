@@ -3,12 +3,27 @@
 import { useEffect, useState } from "react";
 import { EditorLayout } from "@/components/editor/editor-layout";
 import { Sparkles, Palette, Zap } from "lucide-react";
+import { MarketplaceTemplate } from "@/types/editor";
 
 export default function DesignEditorPage() {
   const [isLoaded, setIsLoaded] = useState(false);
+  const [selectedTemplate, setSelectedTemplate] = useState<MarketplaceTemplate | null>(null);
 
   useEffect(() => {
     setIsLoaded(true);
+
+    // Check if there's a selected template from the marketplace
+    const templateData = sessionStorage.getItem('selectedTemplate');
+    if (templateData) {
+      try {
+        const template = JSON.parse(templateData) as MarketplaceTemplate;
+        setSelectedTemplate(template);
+        // Clear the session storage after loading
+        sessionStorage.removeItem('selectedTemplate');
+      } catch (error) {
+        console.error('Error parsing selected template:', error);
+      }
+    }
   }, []);
 
   return (
@@ -56,7 +71,7 @@ export default function DesignEditorPage() {
 
       {/* Main Editor */}
       <div className="h-full">
-        <EditorLayout />
+        <EditorLayout template={selectedTemplate} selectedSize={null} />
       </div>
     </div>
   );

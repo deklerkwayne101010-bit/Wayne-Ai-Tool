@@ -20,6 +20,7 @@ import {
   Loader2
 } from "lucide-react";
 import { MarketplaceTemplate, TemplatePurchase } from "@/types/editor";
+import { TemplatePreview } from "./template-preview";
 
 interface TemplateMarketplaceProps {
   onTemplatePurchase?: (template: MarketplaceTemplate) => void;
@@ -66,7 +67,329 @@ const marketplaceTemplates: MarketplaceTemplate[] = [
       agentEmail: '',
       description: ''
     },
-    layers: [],
+    layers: [
+      // Social media gradient background
+      {
+        id: 'social-bg',
+        type: 'shape',
+        x: 0,
+        y: 0,
+        width: 1080,
+        height: 1080,
+        shape: 'rectangle',
+        fill: 'linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%)',
+        visible: true,
+        locked: true
+      },
+      // Social icons overlay
+      {
+        id: 'social-icons-bg',
+        type: 'text',
+        x: 50,
+        y: 50,
+        width: 200,
+        height: 200,
+        content: '📱💻📷📱💻📷',
+        fontSize: 40,
+        fontFamily: 'Arial',
+        color: 'rgba(255,255,255,0.3)',
+        visible: true,
+        locked: true
+      },
+      // Main title
+      {
+        id: 'social-title',
+        type: 'text',
+        x: 300,
+        y: 100,
+        width: 480,
+        height: 60,
+        content: 'SOCIAL MEDIA',
+        fontSize: 48,
+        fontFamily: 'Arial',
+        fontWeight: 'bold',
+        color: '#ffffff',
+        visible: true,
+        locked: false
+      },
+      // Subtitle
+      {
+        id: 'social-subtitle',
+        type: 'text',
+        x: 300,
+        y: 170,
+        width: 480,
+        height: 30,
+        content: 'MARKETING BUNDLE',
+        fontSize: 28,
+        fontFamily: 'Arial',
+        fontWeight: 'bold',
+        color: '#ffffff',
+        visible: true,
+        locked: false
+      },
+      // Platform icons
+      {
+        id: 'platform-icons',
+        type: 'text',
+        x: 300,
+        y: 220,
+        width: 480,
+        height: 60,
+        content: '📘 Facebook   📷 Instagram   🐦 Twitter   📺 YouTube   💼 LinkedIn',
+        fontSize: 24,
+        fontFamily: 'Arial',
+        color: '#ffffff',
+        visible: true,
+        locked: false
+      },
+      // Bundle features
+      {
+        id: 'bundle-features',
+        type: 'text',
+        x: 300,
+        y: 300,
+        width: 480,
+        height: 200,
+        content: '• 50+ Templates\n• All Platforms\n• Professional Designs\n• Easy Customization\n• Regular Updates\n• Commercial License',
+        fontSize: 18,
+        fontFamily: 'Arial',
+        fontWeight: 'normal',
+        color: '#ffffff',
+        visible: true,
+        locked: false
+      },
+      // Price highlight
+      {
+        id: 'bundle-price',
+        type: 'shape',
+        x: 300,
+        y: 520,
+        width: 200,
+        height: 80,
+        shape: 'rectangle',
+        fill: '#ffffff',
+        borderRadius: 40,
+        visible: true,
+        locked: false
+      },
+      {
+        id: 'bundle-price-text',
+        type: 'text',
+        x: 300,
+        y: 520,
+        width: 200,
+        height: 80,
+        content: '$39.99\nBUNDLE',
+        fontSize: 24,
+        fontFamily: 'Arial',
+        fontWeight: 'bold',
+        color: '#667eea',
+        visible: true,
+        locked: false
+      },
+      // Sample template previews
+      {
+        id: 'template-preview-1',
+        type: 'shape',
+        x: 50,
+        y: 650,
+        width: 200,
+        height: 120,
+        shape: 'rectangle',
+        fill: 'rgba(255,255,255,0.9)',
+        borderRadius: 8,
+        visible: true,
+        locked: false
+      },
+      {
+        id: 'template-preview-2',
+        type: 'shape',
+        x: 280,
+        y: 650,
+        width: 200,
+        height: 120,
+        shape: 'rectangle',
+        fill: 'rgba(255,255,255,0.9)',
+        borderRadius: 8,
+        visible: true,
+        locked: false
+      },
+      {
+        id: 'template-preview-3',
+        type: 'shape',
+        x: 510,
+        y: 650,
+        width: 200,
+        height: 120,
+        shape: 'rectangle',
+        fill: 'rgba(255,255,255,0.9)',
+        borderRadius: 8,
+        visible: true,
+        locked: false
+      },
+      {
+        id: 'template-preview-4',
+        type: 'shape',
+        x: 740,
+        y: 650,
+        width: 200,
+        height: 120,
+        shape: 'rectangle',
+        fill: 'rgba(255,255,255,0.9)',
+        borderRadius: 8,
+        visible: true,
+        locked: false
+      },
+      // Preview labels
+      {
+        id: 'preview-label-1',
+        type: 'text',
+        x: 50,
+        y: 780,
+        width: 200,
+        height: 20,
+        content: 'Instagram Post',
+        fontSize: 12,
+        fontFamily: 'Arial',
+        fontWeight: 'bold',
+        color: '#667eea',
+        visible: true,
+        locked: false
+      },
+      {
+        id: 'preview-label-2',
+        type: 'text',
+        x: 280,
+        y: 780,
+        width: 200,
+        height: 20,
+        content: 'Facebook Cover',
+        fontSize: 12,
+        fontFamily: 'Arial',
+        fontWeight: 'bold',
+        color: '#667eea',
+        visible: true,
+        locked: false
+      },
+      {
+        id: 'preview-label-3',
+        type: 'text',
+        x: 510,
+        y: 780,
+        width: 200,
+        height: 20,
+        content: 'Twitter Post',
+        fontSize: 12,
+        fontFamily: 'Arial',
+        fontWeight: 'bold',
+        color: '#667eea',
+        visible: true,
+        locked: false
+      },
+      {
+        id: 'preview-label-4',
+        type: 'text',
+        x: 740,
+        y: 780,
+        width: 200,
+        height: 20,
+        content: 'LinkedIn Banner',
+        fontSize: 12,
+        fontFamily: 'Arial',
+        fontWeight: 'bold',
+        color: '#667eea',
+        visible: true,
+        locked: false
+      },
+      // Bottom call to action
+      {
+        id: 'social-cta',
+        type: 'shape',
+        x: 300,
+        y: 850,
+        width: 480,
+        height: 60,
+        shape: 'rectangle',
+        fill: '#ffffff',
+        borderRadius: 30,
+        visible: true,
+        locked: false
+      },
+      {
+        id: 'social-cta-text',
+        type: 'text',
+        x: 300,
+        y: 850,
+        width: 480,
+        height: 60,
+        content: '🚀 GET THE COMPLETE BUNDLE NOW!',
+        fontSize: 20,
+        fontFamily: 'Arial',
+        fontWeight: 'bold',
+        color: '#667eea',
+        visible: true,
+        locked: false
+      },
+      // Trending badge
+      {
+        id: 'trending-badge',
+        type: 'shape',
+        x: 50,
+        y: 900,
+        width: 120,
+        height: 30,
+        shape: 'rectangle',
+        fill: '#ff6b6b',
+        borderRadius: 15,
+        visible: true,
+        locked: false
+      },
+      {
+        id: 'trending-text',
+        type: 'text',
+        x: 50,
+        y: 900,
+        width: 120,
+        height: 30,
+        content: '🔥 TRENDING',
+        fontSize: 12,
+        fontFamily: 'Arial',
+        fontWeight: 'bold',
+        color: '#ffffff',
+        visible: true,
+        locked: false
+      },
+      // Bundle badge
+      {
+        id: 'bundle-badge',
+        type: 'shape',
+        x: 200,
+        y: 900,
+        width: 100,
+        height: 30,
+        shape: 'rectangle',
+        fill: '#4ecdc4',
+        borderRadius: 15,
+        visible: true,
+        locked: false
+      },
+      {
+        id: 'bundle-text',
+        type: 'text',
+        x: 200,
+        y: 900,
+        width: 100,
+        height: 30,
+        content: '📦 BUNDLE',
+        fontSize: 12,
+        fontFamily: 'Arial',
+        fontWeight: 'bold',
+        color: '#ffffff',
+        visible: true,
+        locked: false
+      }
+    ],
     price: 29.99,
     currency: 'USD',
     license: 'premium',
@@ -111,7 +434,320 @@ const marketplaceTemplates: MarketplaceTemplate[] = [
       agentEmail: '',
       description: ''
     },
-    layers: [],
+    layers: [
+      // Professional header background
+      {
+        id: 'commercial-header-bg',
+        type: 'shape',
+        x: 0,
+        y: 0,
+        width: 595,
+        height: 100,
+        shape: 'rectangle',
+        fill: '#1f2937',
+        visible: true,
+        locked: true
+      },
+      // Company logo area
+      {
+        id: 'commercial-logo-area',
+        type: 'shape',
+        x: 20,
+        y: 20,
+        width: 80,
+        height: 60,
+        shape: 'rectangle',
+        fill: '#ffffff',
+        borderRadius: 8,
+        visible: true,
+        locked: false
+      },
+      // Company name
+      {
+        id: 'commercial-company-name',
+        type: 'text',
+        x: 120,
+        y: 30,
+        width: 300,
+        height: 30,
+        content: 'PREMIUM COMMERCIAL REALTY',
+        fontSize: 20,
+        fontFamily: 'Arial',
+        fontWeight: 'bold',
+        color: '#ffffff',
+        visible: true,
+        locked: false
+      },
+      // Tagline
+      {
+        id: 'commercial-tagline',
+        type: 'text',
+        x: 120,
+        y: 60,
+        width: 300,
+        height: 20,
+        content: 'Professional Property Solutions',
+        fontSize: 12,
+        fontFamily: 'Arial',
+        color: '#9ca3af',
+        visible: true,
+        locked: false
+      },
+      // Main property image
+      {
+        id: 'commercial-main-image',
+        type: 'image',
+        x: 20,
+        y: 120,
+        width: 400,
+        height: 250,
+        visible: true,
+        locked: false
+      },
+      // Property details sidebar
+      {
+        id: 'commercial-details-sidebar',
+        type: 'shape',
+        x: 440,
+        y: 120,
+        width: 135,
+        height: 250,
+        shape: 'rectangle',
+        fill: '#f9fafb',
+        borderRadius: 8,
+        visible: true,
+        locked: false
+      },
+      // Price label
+      {
+        id: 'commercial-price-label',
+        type: 'text',
+        x: 450,
+        y: 135,
+        width: 105,
+        height: 15,
+        content: 'SALE PRICE',
+        fontSize: 10,
+        fontFamily: 'Arial',
+        fontWeight: 'bold',
+        color: '#6b7280',
+        visible: true,
+        locked: false
+      },
+      // Price value
+      {
+        id: 'commercial-price-value',
+        type: 'text',
+        x: 450,
+        y: 155,
+        width: 105,
+        height: 25,
+        content: '$2,450,000',
+        fontSize: 18,
+        fontFamily: 'Arial',
+        fontWeight: 'bold',
+        color: '#1f2937',
+        visible: true,
+        locked: false
+      },
+      // Property type
+      {
+        id: 'commercial-property-type',
+        type: 'text',
+        x: 450,
+        y: 190,
+        width: 105,
+        height: 15,
+        content: 'OFFICE COMPLEX',
+        fontSize: 10,
+        fontFamily: 'Arial',
+        fontWeight: 'bold',
+        color: '#3b82f6',
+        visible: true,
+        locked: false
+      },
+      // Specifications
+      {
+        id: 'commercial-specs',
+        type: 'text',
+        x: 450,
+        y: 220,
+        width: 105,
+        height: 120,
+        content: '• 25,000 sq ft\n• 3 Floors\n• 50 Parking\n• Elevator\n• Conference Rooms\n• Reception Area',
+        fontSize: 9,
+        fontFamily: 'Arial',
+        color: '#4b5563',
+        visible: true,
+        locked: false
+      },
+      // Location highlight
+      {
+        id: 'commercial-location',
+        type: 'text',
+        x: 20,
+        y: 390,
+        width: 400,
+        height: 30,
+        content: '123 Business District, Downtown Financial Center',
+        fontSize: 16,
+        fontFamily: 'Arial',
+        fontWeight: 'bold',
+        color: '#1f2937',
+        visible: true,
+        locked: false
+      },
+      // Key features
+      {
+        id: 'commercial-features',
+        type: 'text',
+        x: 20,
+        y: 430,
+        width: 400,
+        height: 60,
+        content: 'Prime downtown location • High foot traffic • Modern facilities • Excellent transport links • Professional environment',
+        fontSize: 12,
+        fontFamily: 'Arial',
+        color: '#6b7280',
+        visible: true,
+        locked: false
+      },
+      // Agent section
+      {
+        id: 'commercial-agent-section',
+        type: 'shape',
+        x: 20,
+        y: 510,
+        width: 555,
+        height: 100,
+        shape: 'rectangle',
+        fill: '#1f2937',
+        borderRadius: 8,
+        visible: true,
+        locked: false
+      },
+      // Agent title
+      {
+        id: 'commercial-agent-title',
+        type: 'text',
+        x: 40,
+        y: 525,
+        width: 200,
+        height: 20,
+        content: 'Senior Commercial Agent',
+        fontSize: 14,
+        fontFamily: 'Arial',
+        fontWeight: 'bold',
+        color: '#ffffff',
+        visible: true,
+        locked: false
+      },
+      // Agent name
+      {
+        id: 'commercial-agent-name',
+        type: 'text',
+        x: 40,
+        y: 545,
+        width: 200,
+        height: 25,
+        content: 'Marcus Thompson',
+        fontSize: 18,
+        fontFamily: 'Arial',
+        fontWeight: 'bold',
+        color: '#ffffff',
+        visible: true,
+        locked: false
+      },
+      // Agent contact
+      {
+        id: 'commercial-agent-contact',
+        type: 'text',
+        x: 40,
+        y: 570,
+        width: 200,
+        height: 15,
+        content: '+1 (555) 987-6543',
+        fontSize: 12,
+        fontFamily: 'Arial',
+        color: '#9ca3af',
+        visible: true,
+        locked: false
+      },
+      // Agent email
+      {
+        id: 'commercial-agent-email',
+        type: 'text',
+        x: 40,
+        y: 585,
+        width: 200,
+        height: 15,
+        content: 'marcus@commercialrealty.com',
+        fontSize: 12,
+        fontFamily: 'Arial',
+        color: '#9ca3af',
+        visible: true,
+        locked: false
+      },
+      // Call to action
+      {
+        id: 'commercial-cta',
+        type: 'shape',
+        x: 400,
+        y: 530,
+        width: 160,
+        height: 35,
+        shape: 'rectangle',
+        fill: '#3b82f6',
+        borderRadius: 17,
+        visible: true,
+        locked: false
+      },
+      // CTA text
+      {
+        id: 'commercial-cta-text',
+        type: 'text',
+        x: 400,
+        y: 530,
+        width: 160,
+        height: 35,
+        content: 'Schedule Tour',
+        fontSize: 14,
+        fontFamily: 'Arial',
+        fontWeight: 'bold',
+        color: '#ffffff',
+        visible: true,
+        locked: false
+      },
+      // Premium badge
+      {
+        id: 'commercial-premium-badge',
+        type: 'shape',
+        x: 480,
+        y: 20,
+        width: 95,
+        height: 25,
+        shape: 'rectangle',
+        fill: '#f59e0b',
+        borderRadius: 12,
+        visible: true,
+        locked: false
+      },
+      {
+        id: 'commercial-premium-text',
+        type: 'text',
+        x: 480,
+        y: 20,
+        width: 95,
+        height: 25,
+        content: 'PREMIUM',
+        fontSize: 10,
+        fontFamily: 'Arial',
+        fontWeight: 'bold',
+        color: '#ffffff',
+        visible: true,
+        locked: false
+      }
+    ],
     price: 49.99,
     currency: 'USD',
     license: 'premium',
@@ -156,7 +792,250 @@ const marketplaceTemplates: MarketplaceTemplate[] = [
       agentEmail: '',
       description: ''
     },
-    layers: [],
+    layers: [
+      // Luxury gradient background
+      {
+        id: 'luxury-bg',
+        type: 'shape',
+        x: 0,
+        y: 0,
+        width: 1200,
+        height: 630,
+        shape: 'rectangle',
+        fill: 'linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%)',
+        visible: true,
+        locked: true
+      },
+      // Gold accent elements
+      {
+        id: 'gold-accent-1',
+        type: 'shape',
+        x: 0,
+        y: 0,
+        width: 1200,
+        height: 3,
+        shape: 'rectangle',
+        fill: '#ffd700',
+        visible: true,
+        locked: true
+      },
+      {
+        id: 'gold-accent-2',
+        type: 'shape',
+        x: 0,
+        y: 627,
+        width: 1200,
+        height: 3,
+        shape: 'rectangle',
+        fill: '#ffd700',
+        visible: true,
+        locked: true
+      },
+      // Main property image
+      {
+        id: 'luxury-main-image',
+        type: 'image',
+        x: 60,
+        y: 60,
+        width: 500,
+        height: 350,
+        visible: true,
+        locked: false
+      },
+      // Gallery images (smaller)
+      {
+        id: 'luxury-gallery-1',
+        type: 'image',
+        x: 600,
+        y: 60,
+        width: 180,
+        height: 120,
+        visible: true,
+        locked: false
+      },
+      {
+        id: 'luxury-gallery-2',
+        type: 'image',
+        x: 800,
+        y: 60,
+        width: 180,
+        height: 120,
+        visible: true,
+        locked: false
+      },
+      {
+        id: 'luxury-gallery-3',
+        type: 'image',
+        x: 1000,
+        y: 60,
+        width: 180,
+        height: 120,
+        visible: true,
+        locked: false
+      },
+      // Luxury title
+      {
+        id: 'luxury-title',
+        type: 'text',
+        x: 60,
+        y: 450,
+        width: 500,
+        height: 50,
+        content: 'LUXURY ESTATE',
+        fontSize: 42,
+        fontFamily: 'serif',
+        fontWeight: 'bold',
+        color: '#ffd700',
+        visible: true,
+        locked: false
+      },
+      // Price
+      {
+        id: 'luxury-price',
+        type: 'text',
+        x: 60,
+        y: 510,
+        width: 300,
+        height: 40,
+        content: '$5,900,000',
+        fontSize: 32,
+        fontFamily: 'serif',
+        fontWeight: 'bold',
+        color: '#ffffff',
+        visible: true,
+        locked: false
+      },
+      // Location
+      {
+        id: 'luxury-location',
+        type: 'text',
+        x: 60,
+        y: 560,
+        width: 400,
+        height: 25,
+        content: 'Beverly Hills, California',
+        fontSize: 18,
+        fontFamily: 'sans-serif',
+        color: '#cccccc',
+        visible: true,
+        locked: false
+      },
+      // Premium badge
+      {
+        id: 'luxury-badge',
+        type: 'shape',
+        x: 1000,
+        y: 200,
+        width: 120,
+        height: 40,
+        shape: 'rectangle',
+        fill: '#ffd700',
+        borderRadius: 20,
+        visible: true,
+        locked: false
+      },
+      {
+        id: 'luxury-badge-text',
+        type: 'text',
+        x: 1000,
+        y: 200,
+        width: 120,
+        height: 40,
+        content: '★ PREMIUM',
+        fontSize: 14,
+        fontFamily: 'serif',
+        fontWeight: 'bold',
+        color: '#000000',
+        visible: true,
+        locked: false
+      },
+      // Features highlight
+      {
+        id: 'luxury-features',
+        type: 'text',
+        x: 600,
+        y: 200,
+        width: 380,
+        height: 200,
+        content: '• 8 Bedrooms\n• 10 Bathrooms\n• 15,000 sq ft\n• Ocean Views\n• Private Beach\n• Helipad\n• Wine Cellar\n• Smart Home',
+        fontSize: 14,
+        fontFamily: 'sans-serif',
+        color: '#ffffff',
+        visible: true,
+        locked: false
+      },
+      // Agent info
+      {
+        id: 'luxury-agent-card',
+        type: 'shape',
+        x: 600,
+        y: 420,
+        width: 380,
+        height: 150,
+        shape: 'rectangle',
+        fill: 'rgba(255, 255, 255, 0.1)',
+        borderRadius: 12,
+        visible: true,
+        locked: false
+      },
+      {
+        id: 'luxury-agent-name',
+        type: 'text',
+        x: 620,
+        y: 440,
+        width: 340,
+        height: 30,
+        content: 'Victoria Sterling',
+        fontSize: 24,
+        fontFamily: 'serif',
+        fontWeight: 'bold',
+        color: '#ffd700',
+        visible: true,
+        locked: false
+      },
+      {
+        id: 'luxury-agent-title',
+        type: 'text',
+        x: 620,
+        y: 475,
+        width: 340,
+        height: 20,
+        content: 'Luxury Property Specialist',
+        fontSize: 14,
+        fontFamily: 'sans-serif',
+        color: '#ffffff',
+        visible: true,
+        locked: false
+      },
+      {
+        id: 'luxury-agent-contact',
+        type: 'text',
+        x: 620,
+        y: 500,
+        width: 340,
+        height: 20,
+        content: '+1 (555) 123-4567',
+        fontSize: 16,
+        fontFamily: 'sans-serif',
+        color: '#cccccc',
+        visible: true,
+        locked: false
+      },
+      {
+        id: 'luxury-agent-email',
+        type: 'text',
+        x: 620,
+        y: 525,
+        width: 340,
+        height: 20,
+        content: 'victoria@luxuryestates.com',
+        fontSize: 14,
+        fontFamily: 'sans-serif',
+        color: '#cccccc',
+        visible: true,
+        locked: false
+      }
+    ],
     price: 39.99,
     currency: 'USD',
     license: 'premium',
@@ -183,7 +1062,10 @@ export function TemplateMarketplace({
     { id: 'all', name: 'All Templates', count: templates.length },
     { id: 'luxury', name: 'Luxury', count: templates.filter(t => t.category.id === 'luxury').length },
     { id: 'commercial', name: 'Commercial', count: templates.filter(t => t.category.id === 'commercial').length },
-    { id: 'social', name: 'Social Media', count: templates.filter(t => t.category.id === 'social').length }
+    { id: 'social', name: 'Social Media', count: templates.filter(t => t.category.id === 'social').length },
+    { id: 'minimalist', name: 'Minimalist', count: templates.filter(t => t.category.id === 'minimalist').length },
+    { id: 'budget-friendly', name: 'Budget Friendly', count: templates.filter(t => t.category.id === 'budget-friendly').length },
+    { id: 'south-african', name: 'South African', count: templates.filter(t => t.category.id === 'south-african').length }
   ];
 
   const filteredTemplates = templates
@@ -356,12 +1238,12 @@ export function TemplateMarketplace({
                 <div className={`relative overflow-hidden ${
                   viewMode === 'grid' ? 'aspect-video' : 'w-48 h-32 flex-shrink-0'
                 }`}>
-                  <div className="absolute inset-0 bg-gradient-to-br from-gray-100 to-gray-200 flex items-center justify-center">
-                    <div className="text-center">
-                      <Crown className="w-8 h-8 mx-auto mb-2 text-yellow-500" />
-                      <p className="text-sm text-gray-600">Premium Template</p>
-                    </div>
-                  </div>
+                  <TemplatePreview
+                    template={template}
+                    width={viewMode === 'grid' ? 400 : 192}
+                    height={viewMode === 'grid' ? 225 : 128}
+                    className="w-full h-full"
+                  />
 
                   {/* Badges */}
                   <div className="absolute top-3 left-3 flex gap-2">
@@ -388,9 +1270,11 @@ export function TemplateMarketplace({
                   </button>
 
                   {/* Price Badge */}
-                  <div className="absolute bottom-3 right-3 bg-black bg-opacity-80 text-white px-3 py-1 rounded-full text-sm font-medium">
-                    ${template.price}
-                  </div>
+                  {template.price && (
+                    <div className="absolute bottom-3 right-3 bg-black bg-opacity-80 text-white px-3 py-1 rounded-full text-sm font-medium">
+                      ${template.price}
+                    </div>
+                  )}
                 </div>
 
                 {/* Template Info */}

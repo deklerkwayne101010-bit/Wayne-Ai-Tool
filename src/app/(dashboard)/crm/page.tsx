@@ -14,8 +14,13 @@ import {
   Trash2,
   Phone,
   Mail,
-  MessageSquare
+  MessageSquare,
+  Layout,
+  ArrowRight,
+  Send,
+  FileText
 } from "lucide-react";
+import Link from "next/link";
 
 interface Contact {
   id: string;
@@ -220,6 +225,98 @@ export default function CRMPage() {
                 <p className="text-sm text-gray-600 dark:text-gray-400">Conversion Rate</p>
               </div>
             </div>
+          </div>
+        </div>
+
+        {/* Template Suggestions for CRM */}
+        <div className="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6">
+          <h2 className="text-xl font-semibold mb-4 text-gray-900 dark:text-white flex items-center gap-2">
+            <Layout className="w-5 h-5 text-blue-600" />
+            Marketing Templates
+          </h2>
+          <p className="text-gray-600 dark:text-gray-400 mb-4">
+            Create professional marketing materials for your leads and clients
+          </p>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div className="bg-gradient-to-br from-blue-50 to-indigo-100 dark:from-blue-900/20 dark:to-indigo-900/20 rounded-lg p-4 border border-blue-200 dark:border-blue-800">
+              <div className="flex items-start justify-between">
+                <div className="flex-1">
+                  <div className="flex items-center gap-2 mb-2">
+                    <Send className="w-4 h-4 text-blue-600" />
+                    <h3 className="font-semibold text-gray-900 dark:text-white">
+                      Email Campaigns
+                    </h3>
+                  </div>
+                  <p className="text-sm text-gray-600 dark:text-gray-400 mb-3">
+                    Professional email templates for client outreach
+                  </p>
+                  <Link
+                    href="/templates?category=email-campaigns"
+                    className="inline-flex items-center gap-2 text-blue-600 hover:text-blue-700 dark:text-blue-400 dark:hover:text-blue-300 font-medium text-sm transition-colors"
+                  >
+                    Browse Templates
+                    <ArrowRight className="w-3 h-3" />
+                  </Link>
+                </div>
+              </div>
+            </div>
+
+            <div className="bg-gradient-to-br from-green-50 to-emerald-100 dark:from-green-900/20 dark:to-emerald-900/20 rounded-lg p-4 border border-green-200 dark:border-green-800">
+              <div className="flex items-start justify-between">
+                <div className="flex-1">
+                  <div className="flex items-center gap-2 mb-2">
+                    <FileText className="w-4 h-4 text-green-600" />
+                    <h3 className="font-semibold text-gray-900 dark:text-white">
+                      Client Presentations
+                    </h3>
+                  </div>
+                  <p className="text-sm text-gray-600 dark:text-gray-400 mb-3">
+                    Stunning presentations for property showcases
+                  </p>
+                  <Link
+                    href="/templates?category=client-presentations"
+                    className="inline-flex items-center gap-2 text-green-600 hover:text-green-700 dark:text-green-400 dark:hover:text-green-300 font-medium text-sm transition-colors"
+                  >
+                    View Templates
+                    <ArrowRight className="w-3 h-3" />
+                  </Link>
+                </div>
+              </div>
+            </div>
+
+            <div className="bg-gradient-to-br from-purple-50 to-pink-100 dark:from-purple-900/20 dark:to-pink-900/20 rounded-lg p-4 border border-purple-200 dark:border-purple-800">
+              <div className="flex items-start justify-between">
+                <div className="flex-1">
+                  <div className="flex items-center gap-2 mb-2">
+                    <Users className="w-4 h-4 text-purple-600" />
+                    <h3 className="font-semibold text-gray-900 dark:text-white">
+                      Lead Magnets
+                    </h3>
+                  </div>
+                  <p className="text-sm text-gray-600 dark:text-gray-400 mb-3">
+                    Attractive materials to capture new leads
+                  </p>
+                  <Link
+                    href="/templates?category=lead-magnets"
+                    className="inline-flex items-center gap-2 text-purple-600 hover:text-purple-700 dark:text-purple-400 dark:hover:text-purple-300 font-medium text-sm transition-colors"
+                  >
+                    Explore Templates
+                    <ArrowRight className="w-3 h-3" />
+                  </Link>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div className="text-center pt-4 border-t border-gray-200 dark:border-gray-700 mt-4">
+            <Link
+              href="/templates"
+              className="inline-flex items-center gap-2 text-gray-600 hover:text-gray-800 dark:text-gray-400 dark:hover:text-gray-200 font-medium transition-colors"
+            >
+              <Layout className="w-4 h-4" />
+              Browse All Templates
+            </Link>
           </div>
         </div>
 

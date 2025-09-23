@@ -13,7 +13,8 @@ import {
   X,
   Palette,
   Sparkles,
-  BarChart3
+  BarChart3,
+  Layout
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 
@@ -50,6 +51,13 @@ const navigationItems = [
     icon: Palette,
     description: 'Create marketing materials',
     badge: 'New',
+  },
+  {
+    name: 'Templates',
+    href: '/templates',
+    icon: Layout,
+    description: 'Browse & customize templates',
+    badge: 'Popular',
   },
   {
     name: 'CRM',
@@ -90,7 +98,7 @@ export function Sidebar({ isOpen, onToggle }: SidebarProps) {
       {/* Mobile overlay */}
       {isOpen && (
         <div
-          className="fixed inset-0 z-40 bg-black/50 backdrop-blur-sm lg:hidden"
+          className="fixed inset-0 z-40 bg-black/20 lg:hidden"
           onClick={onToggle}
           role="presentation"
           aria-hidden="true"
@@ -100,31 +108,49 @@ export function Sidebar({ isOpen, onToggle }: SidebarProps) {
       {/* Sidebar */}
       <div
         className={cn(
-          'fixed inset-y-0 left-0 z-50 w-72 bg-card border-r border-border shadow-2xl transform transition-all duration-300 ease-in-out lg:relative lg:translate-x-0 lg:shadow-none',
+          'fixed inset-y-0 left-0 z-50 w-80 sm:w-80 shadow-lg transform transition-all duration-300 ease-in-out lg:relative lg:translate-x-0 lg:shadow-none sidebar-mobile',
+          'bg-white border-r border-gray-200',
           isOpen ? 'translate-x-0' : '-translate-x-full'
         )}
+        style={{
+          background: 'hsl(var(--background))',
+          borderRight: '1px solid hsl(var(--border))',
+          boxShadow: '0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.1)'
+        }}
       >
         {/* Header */}
-        <div className="flex items-center justify-between h-20 px-6 border-b border-border bg-gradient-to-r from-primary/5 via-primary/10 to-primary/5">
-          <div className="flex items-center space-x-4">
+        <div className="flex items-center justify-between h-16 sm:h-20 px-4 sm:px-6 border-b border-gray-200 mobile-nav-safe"
+              style={{
+                background: 'hsl(var(--background))',
+                borderBottom: '1px solid hsl(var(--border))'
+              }}>
+          <div className="flex items-center space-x-3 sm:space-x-4">
             <div className="relative">
-              <div className="w-12 h-12 bg-gradient-to-br from-primary to-primary/80 rounded-2xl flex items-center justify-center shadow-lg">
-                <Sparkles className="h-6 w-6 text-primary-foreground" />
+              <div className="w-10 h-10 sm:w-12 sm:h-12 bg-gradient-to-br from-primary to-primary/80 rounded-xl sm:rounded-2xl flex items-center justify-center shadow-sm"
+                    style={{
+                      background: 'var(--gradient-primary)',
+                      boxShadow: 'var(--shadow-sm)'
+                    }}>
+                <Sparkles className="h-5 w-5 sm:h-6 sm:w-6 text-white" />
               </div>
-              <div className="absolute -top-1 -right-1 w-4 h-4 bg-success rounded-full border-2 border-card animate-pulse"></div>
+              <div className="absolute -top-1 -right-1 w-3 h-3 sm:w-4 sm:h-4 bg-green-500 rounded-full border-2"
+                    style={{
+                      background: 'hsl(var(--success))',
+                      border: '2px solid hsl(var(--background))'
+                    }}></div>
             </div>
             <div>
-              <h2 className="text-xl font-bold text-foreground leading-tight">
+              <h2 className="text-lg sm:text-xl font-bold leading-tight font-display text-gray-900">
                 Wayne's AI
               </h2>
-              <p className="text-xs text-muted-foreground font-medium">
+              <p className="text-xs font-medium hidden sm:block text-gray-600">
                 Real Estate Suite
               </p>
             </div>
           </div>
           <button
             onClick={onToggle}
-            className="p-2 rounded-xl text-muted-foreground hover:text-foreground hover:bg-accent lg:hidden transition-all duration-200 hover:scale-105"
+            className="p-2 rounded-lg lg:hidden transition-all duration-200 hover:scale-105 touch-target text-gray-600 hover:text-gray-900 hover:bg-gray-100"
             aria-label="Close sidebar"
           >
             <X className="h-5 w-5" />
@@ -132,21 +158,21 @@ export function Sidebar({ isOpen, onToggle }: SidebarProps) {
         </div>
 
         {/* Navigation */}
-        <nav className="flex-1 mt-6 px-4 pb-4 overflow-y-auto" role="navigation" aria-label="Main navigation">
-          <div className="space-y-2">
+        <nav className="flex-1 mt-4 sm:mt-6 px-3 sm:px-4 pb-4 overflow-y-auto mobile-nav-safe" role="navigation" aria-label="Main navigation">
+          <div className="space-y-1 sm:space-y-2">
             {navigationItems.map((item, index) => {
               const isActive = pathname === item.href
               return (
-                <div key={item.name} className="animate-slide-in-left" style={{ animationDelay: `${index * 50}ms` }}>
+                <div key={item.name} className="animate-fade-in-up" style={{ animationDelay: `${index * 50}ms` }}>
                   <Link
                     href={item.href}
                     className={cn(
-                      'group relative flex items-center px-4 py-4 text-sm font-medium rounded-2xl transition-all duration-300 overflow-hidden',
+                      'group relative flex items-center px-3 sm:px-4 py-3 sm:py-4 text-sm font-medium rounded-lg transition-all duration-200 overflow-hidden',
                       'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2',
-                      'hover:shadow-lg hover:scale-[1.02] active:scale-[0.98]',
+                      'hover:bg-gray-50 touch-target',
                       isActive
-                        ? 'bg-gradient-to-r from-primary/10 via-primary/15 to-primary/10 text-primary border border-primary/20 shadow-md'
-                        : 'text-muted-foreground hover:bg-accent hover:text-foreground hover:translate-x-1'
+                        ? 'bg-primary/10 text-primary shadow-sm'
+                        : 'text-gray-700 hover:text-gray-900'
                     )}
                     onClick={() => {
                       // Close sidebar on mobile after navigation
@@ -157,50 +183,50 @@ export function Sidebar({ isOpen, onToggle }: SidebarProps) {
                     role="menuitem"
                     aria-current={isActive ? 'page' : undefined}
                   >
-                    {/* Background gradient on hover */}
-                    <div className="absolute inset-0 bg-gradient-to-r from-primary/5 to-primary/10 opacity-0 group-hover:opacity-100 transition-opacity duration-300 rounded-2xl" />
-
                     {/* Active indicator */}
                     {isActive && (
-                      <div className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-8 bg-primary rounded-r-full" />
+                      <div className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-6 sm:h-8 bg-primary rounded-r-full" />
                     )}
 
                     <div className={cn(
-                      'relative flex items-center justify-center w-10 h-10 rounded-xl mr-4 transition-all duration-300 shadow-sm',
+                      "relative flex items-center justify-center w-8 h-8 sm:w-10 sm:h-10 rounded-lg mr-3 sm:mr-4 transition-all duration-200",
                       isActive
-                        ? 'bg-primary text-primary-foreground shadow-primary/25'
-                        : 'bg-muted text-muted-foreground group-hover:bg-accent group-hover:text-accent-foreground'
-                    )} aria-hidden="true">
-                      <item.icon className="h-5 w-5" />
+                        ? 'bg-primary text-white'
+                        : 'bg-gray-100 text-gray-600 group-hover:bg-gray-200'
+                    )}
+                    aria-hidden="true">
+                      <item.icon className="h-4 w-4 sm:h-5 sm:w-5" />
                     </div>
 
                     <div className="flex-1 min-w-0 relative">
                       <div className="flex items-center justify-between">
                         <span className={cn(
-                          'font-semibold truncate',
-                          isActive ? 'text-primary' : 'text-foreground'
+                          "font-semibold truncate text-sm sm:text-base",
+                          isActive ? 'text-primary' : 'text-gray-900'
                         )}>
                           {item.name}
                         </span>
                         {item.badge && (
                           <span className={cn(
-                            'ml-2 px-2 py-0.5 text-xs font-medium rounded-full',
-                            item.badge === 'New' && 'bg-success/20 text-success border border-success/30',
-                            item.badge === 'Popular' && 'bg-warning/20 text-warning border border-warning/30',
-                            item.badge === 'Pro' && 'bg-blue-500/20 text-blue-500 border border-blue-500/30'
+                            "ml-2 px-1.5 sm:px-2 py-0.5 text-xs font-medium rounded-full",
+                            item.badge === 'New'
+                              ? 'bg-green-100 text-green-700'
+                              : item.badge === 'Popular'
+                              ? 'bg-orange-100 text-orange-700'
+                              : 'bg-blue-100 text-blue-700'
                           )}>
                             {item.badge}
                           </span>
                         )}
                       </div>
-                      <p className="text-xs text-muted-foreground mt-0.5 truncate">
+                      <p className="text-xs mt-0.5 truncate hidden sm:block text-gray-500">
                         {item.description}
                       </p>
                     </div>
 
                     {/* Hover arrow */}
-                    <div className="opacity-0 group-hover:opacity-100 transition-opacity duration-300 ml-2">
-                      <svg className="w-4 h-4 text-muted-foreground" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <div className="opacity-0 group-hover:opacity-100 transition-opacity duration-200 ml-2 hidden sm:block">
+                      <svg className="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
                       </svg>
                     </div>
@@ -212,15 +238,21 @@ export function Sidebar({ isOpen, onToggle }: SidebarProps) {
         </nav>
 
         {/* Footer */}
-        <div className="p-4 border-t border-border bg-muted/30">
+        <div className="p-3 sm:p-4 border-t border-gray-200">
           <div className="flex items-center justify-between">
-            <div className="text-xs text-muted-foreground">
-              <div className="font-medium text-foreground">Wayne's AI Suite</div>
-              <div>v2.1.0 • 2024</div>
+            <div className="text-xs">
+              <div className="font-medium text-gray-900">
+                Wayne's AI Suite
+              </div>
+              <div className="hidden sm:block text-gray-500">
+                v2.1.0 • 2024
+              </div>
             </div>
             <div className="flex items-center space-x-1">
-              <div className="w-2 h-2 bg-success rounded-full animate-pulse"></div>
-              <span className="text-xs text-muted-foreground font-medium">Online</span>
+              <div className="w-2 h-2 rounded-full bg-green-500"></div>
+              <span className="text-xs font-medium text-gray-600">
+                Online
+              </span>
             </div>
           </div>
         </div>
@@ -233,7 +265,7 @@ export function MobileMenuButton({ onClick }: { onClick: () => void }) {
   return (
     <button
       onClick={onClick}
-      className="p-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-accent lg:hidden transition-colors duration-200"
+      className="p-2 rounded-lg text-white hover:text-white hover:bg-white/10 lg:hidden transition-colors duration-200"
     >
       <Menu className="h-6 w-6" />
     </button>

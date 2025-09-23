@@ -21,7 +21,8 @@ import {
   Type,
   Smartphone,
   Users,
-  MessageSquare
+  MessageSquare,
+  RotateCcw
 } from "lucide-react";
 import Link from "next/link";
 import { TopToolbarProps } from "@/types/editor";
@@ -37,6 +38,7 @@ export function TopToolbar({
   canRedo,
   onExport,
   onSave,
+  onReset,
   onProperty24Import,
   onEnhancedProperty24Import,
   onTemplateSizeSelect,
@@ -95,6 +97,16 @@ export function TopToolbar({
         >
           <Redo className="w-5 h-5" />
         </button>
+        <div className="w-px h-6 bg-gray-300 mx-2" />
+        {onReset && (
+          <button
+            onClick={onReset}
+            className="p-2 hover:bg-red-100 text-red-600 rounded-lg transition-colors hover:shadow-sm"
+            title="Reset Canvas (Clear All)"
+          >
+            <RotateCcw className="w-5 h-5" />
+          </button>
+        )}
         <div className="w-px h-6 bg-gray-300 mx-2" />
         <button
           onClick={onSave}

@@ -440,7 +440,8 @@ export default function PropertyDescriptionPage() {
 
         {/* Output Section */}
         <div className="space-y-6">
-           <div className="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6 sticky top-6">
+
+          <div className="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6 sticky top-6">
              <div className="flex items-center justify-between mb-4">
                <h2 className="text-xl font-semibold text-gray-900 dark:text-white">
                  Generated Description
